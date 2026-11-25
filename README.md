@@ -17,7 +17,7 @@ built with **Laravel 13**, **PostgreSQL** and **Tailwind CSS**.
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-[**Live demo**](https://wtech.akoskappel.dev) · [Screenshots](#screenshots) · [Getting started](#getting-started)<br>
+[**Live demo**](https://wtech.akoskappel.dev) · [Case study](https://akoskappel.dev/projects/smarttech-e-shop) · [Screenshots](#screenshots) · [Getting started](#getting-started)<br>
 <sub>The demo is self-hosted on a home server, so it may occasionally be offline.</sub>
 
 <br>
