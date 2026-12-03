@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 
 class Image extends Model
@@ -44,7 +46,7 @@ class Image extends Model
 
         $name = 'smartphone-' . $smartphone->id . '-' . Str::lower(Str::random(12)) . '.' . $file->extension();
         // re-encoding drops anything that isn't image data; quality 90 as with Intervention Image 2
-        ImageManager::gd()->read($file->getRealPath())->scaleDown(self::MAX_SIZE, self::MAX_SIZE)
+        ImageManager::usingDriver(GdDriver::class)->decodePath($file->getRealPath())->scaleDown(self::MAX_SIZE, self::MAX_SIZE)
             ->save($directory . '/' . $name, quality: 90);
 
         $image = static::create([
@@ -79,7 +81,8 @@ class Image extends Model
 
         $thumbnail = public_path($this->thumbnailPath());
         File::ensureDirectoryExists(dirname($thumbnail));
-        ImageManager::gd()->read($original)->scaleDown(width: self::THUMB_WIDTH)->toWebp(80)->save($thumbnail);
+        ImageManager::usingDriver(GdDriver::class)->decodePath($original)->scaleDown(width: self::THUMB_WIDTH)
+            ->encodeUsingFormat(Format::WEBP, quality: 80)->save($thumbnail);
 
         return true;
     }
