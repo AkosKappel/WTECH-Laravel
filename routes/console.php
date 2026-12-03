@@ -1,19 +1,18 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 
-/*
-|--------------------------------------------------------------------------
-| Console Routes
-|--------------------------------------------------------------------------
-|
-| This file is where you may define all of your Closure based console
-| commands. Each Closure is bound to a command instance allowing a
-| simple approach to interacting with each command's IO methods.
-|
-*/
+// visitor statistics are kept for 90 days
+Schedule::call(fn () => DB::table('page_views')->where('created_at', '<', now()->subDays(90))->delete())
+    ->daily()->name('prune-page-views');
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// queued jobs (wishlist alerts) are worked off in the scheduler container, so no extra container is needed
+Schedule::command('queue:work', ['--stop-when-empty'])
+    ->everyMinute()->withoutOverlapping()->runInBackground();
+
+Schedule::command('demo:reset', ['--force'])
+    ->dailyAt(config('demo.reset.time'))
+    ->timezone(config('demo.reset.timezone'))
+    ->when(fn () => config('demo.reset.enabled'))
+    ->appendOutputTo(storage_path('logs/demo-reset.log'));

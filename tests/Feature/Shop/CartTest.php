@@ -3,7 +3,6 @@
 namespace Tests\Feature\Shop;
 
 use App\Models\Smartphone;
-use App\Providers\RouteServiceProvider;
 use App\Models\User;
 use App\Facades\Cart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -115,7 +114,7 @@ class CartTest extends TestCase
         $this->assertDatabaseHas('shoppingcarts', ['identifier' => $user->email]);
 
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(RouteServiceProvider::HOME);
+            ->assertRedirect('/');
 
         $this->assertAuthenticatedAs($user);
     }

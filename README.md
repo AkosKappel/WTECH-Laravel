@@ -402,9 +402,11 @@ app/
 ├── Models/                         # Smartphone, Brand, Color, Image, Order, User
 ├── Support/CatalogFilters.php      # catalog search, filters, sorting, clean URLs
 ├── Policies/SmartphonePolicy.php
-├── Providers/                      # gates, login/logout listeners, HTTPS in production
+├── Listeners/                      # cart restore, login/logout log
+├── Providers/AppServiceProvider.php  # gates, rate limits, HTTPS in production
 ├── Rules/MatchOldPassword.php
 └── toolkit.php                     # formattedPrice() helper (e.g. "1 234,56 €")
+bootstrap/app.php                   # routing, middleware, exception handler
 database/
 ├── migrations/
 └── seeders/                        # brands, colours, smartphones, images, admin user
