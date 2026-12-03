@@ -95,7 +95,7 @@ services:
   #   docker compose run --rm assets npm ci
   #   docker compose run --rm assets npm run build:css
   assets:
-    image: node:24-alpine
+    image: node:25-alpine
     profiles: ["tools"]
     working_dir: /app
     user: "${UID:-1000}:${UID:-1000}"
