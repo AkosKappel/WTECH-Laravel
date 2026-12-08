@@ -12,7 +12,7 @@ built with **Laravel 13**, **PostgreSQL** and **Tailwind CSS**.
 [![Live demo](https://img.shields.io/badge/demo-live-4F46E5?logo=googlechrome&logoColor=white)](https://wtech.akoskappel.dev)
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
@@ -217,7 +217,7 @@ The sections below cover the same topics.
 
 | Layer | Technology |
 |---|---|
-| **Backend** | PHP 8.5, Laravel 13 (MVC, Eloquent ORM, Blade) |
+| **Backend** | PHP 8.6, Laravel 13 (MVC, Eloquent ORM, Blade) |
 | **Database** | PostgreSQL 19 |
 | **Frontend** | Blade templates, Tailwind CSS 4, vanilla JavaScript |
 | **Auth** | Laravel Breeze (customised), Gates & Policies |
@@ -479,7 +479,7 @@ The seeder creates an administrator account:
 | Service | Container | Port |
 |---|---|---|
 | Nginx (web server) | `wtech-nginx` | `8080` (`APP_BIND`/`APP_PORT`) |
-| PHP-FPM 8.5 (application) | `wtech-app` | – |
+| PHP-FPM 8.6 (application) | `wtech-app` | – |
 | PostgreSQL 19 | `wtech-db` | `5432` (`DB_HOST_PORT`, localhost only) |
 | Laravel scheduler (runs the demo reset and works off the queue every minute) | `wtech-scheduler` | – |
 
