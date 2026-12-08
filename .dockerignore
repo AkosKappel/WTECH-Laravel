@@ -2,7 +2,6 @@
 .env
 .env.*
 !.env.example
-docker/tailscale/ts.env
 vendor
 node_modules
 .git

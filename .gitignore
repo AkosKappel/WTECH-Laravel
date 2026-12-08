@@ -77,7 +77,6 @@ yarn-error.log
 BACKLOG.md
 OPERATIONS.md
 
-/docker/tailscale/ts.env
 /docker/cloudflared/
 .phpunit.cache
 

@@ -44,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-        // Per visitor IP, which TrustProxies takes from the Tailscale sidecar's X-Forwarded-For.
+        // Per visitor IP, which TrustProxies takes from the Cloudflare Tunnel's X-Forwarded-For.
         // Password guessing: login, password reset and confirmation, password change.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 

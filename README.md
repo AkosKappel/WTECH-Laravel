@@ -494,10 +494,9 @@ Before exposing the shop publicly, set these in `.env`:
 - `APP_ENV=production` and `APP_DEBUG=false`.
 - `SESSION_SECURE_COOKIE=true`, so the session and CSRF cookies are only ever sent over HTTPS.
 - `LOG_LEVEL=info`, so the log keeps logins, logouts and errors but not debug output. Logs rotate daily and the last 14 days are kept.
-- `APP_URL` set to the address people will use. If it starts with `https://`, the app generates HTTPS links, which is what you want behind a TLS-terminating proxy such as Tailscale Funnel or Cloudflare Tunnel.
+- `APP_URL` set to the address people will use. If it starts with `https://`, the app generates HTTPS links, which is what you want behind a TLS-terminating proxy such as Cloudflare Tunnel.
 - `APP_BIND` to choose the network interface the web server listens on. Behind a reverse proxy running on the same machine (e.g. `tailscale funnel http://127.0.0.1:8080`), use `127.0.0.1`, so the proxy is the only way in. Don't point Tailscale Serve or Funnel at the host's own Tailscale IP: Tailscale doesn't pass that traffic on to the host's regular network, so the proxy gets a 502.
-- Optionally `COMPOSE_FILE=docker-compose.yml:docker-compose.tailscale.yml`, to publish the shop through its own Tailscale Funnel sidecar at `https://<name>.<tailnet>.ts.net`. It needs a reusable, tagged auth key in `docker/tailscale/ts.env` (`TS_AUTHKEY=tskey-auth-…`) and a tailnet policy that grants `funnel` to that tag.
-- Or `COMPOSE_FILE=docker-compose.yml:docker-compose.cloudflare.yml`, to publish it through a Cloudflare Tunnel on your own domain. It needs the tunnel's token in `docker/cloudflared/tunnel.env` (`TUNNEL_TOKEN=…`, from `cloudflared tunnel token <name>`) and a DNS route to the tunnel (`cloudflared tunnel route dns <name> <hostname>`). The live demo uses both: the tunnel serves https://wtech.akoskappel.dev, and nginx redirects the old `ts.net` address there.
+- Optionally `COMPOSE_FILE=docker-compose.yml:docker-compose.cloudflare.yml`, to publish it through a Cloudflare Tunnel on your own domain. It needs the tunnel's token in `docker/cloudflared/tunnel.env` (`TUNNEL_TOKEN=…`, from `cloudflared tunnel token <name>`) and a DNS route to the tunnel (`cloudflared tunnel route dns <name> <hostname>`). The live demo runs this way at https://wtech.akoskappel.dev.
 - A strong `DB_PASSWORD`, set before the database container is first created.
 - Your own `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding.
 - A real `MAIL_MAILER` configuration and a `MAIL_FROM_ADDRESS` if password-reset and wishlist e-mails should actually be delivered.
@@ -586,7 +585,6 @@ Authentication routes (`/login`, `/register`, `/forgot-password`, `/reset-passwo
 The planned features are in. What could come next:
 
 - **Images built in CI:** the `Dockerfile` has a `production` stage (code baked in, no development dependencies, cached configuration and routes); the live demo still runs the bind-mounted development image
-- **A custom domain** instead of the `ts.net` address, which would help search engines
 - **Real product photos** for the newer phones, which use generated illustrations because manufacturer photos are copyrighted
 
 ## Project History

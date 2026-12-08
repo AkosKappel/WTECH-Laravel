@@ -61,7 +61,7 @@
         <div class="space-y-3 text-gray-700 leading-relaxed">
             <p>{{ __('Your data is never sold or shared. One outside service is involved in delivering the site:') }}</p>
             <ul class="list-disc pl-5 space-y-1">
-                <li>{{ __('Tailscale routes the encrypted connection to the home server. It can see connection details such as your IP address, but not the content of the pages or forms.') }}</li>
+                <li>{{ __('Cloudflare routes the connection to the home server. Your browser's encrypted connection ends at Cloudflare, which passes each request, including your IP address, on to the server through a second encrypted connection.') }}</li>
             </ul>
         </div>
     </section>

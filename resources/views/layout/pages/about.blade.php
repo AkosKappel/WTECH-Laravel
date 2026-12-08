@@ -184,7 +184,7 @@
                  'icon' => 'M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4'],
                 ['name' => __('Frontend'), 'items' => ['Blade', 'Tailwind CSS', 'JavaScript'],
                  'icon' => 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
-                ['name' => __('Hosting'), 'items' => ['Docker', 'Nginx', 'Tailscale'],
+                ['name' => __('Hosting'), 'items' => ['Docker', 'Nginx', 'Cloudflare Tunnel'],
                  'icon' => 'M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z'],
             ] as $group)
                 <div class="rounded-xl bg-white p-5 shadow-xs ring-1 ring-gray-100">
