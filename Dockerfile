@@ -1,5 +1,5 @@
 # base: the image docker-compose.yml runs, with the checkout bind-mounted over /var/www
-FROM php:8.5-fpm-trixie AS base
+FROM php:8.6-fpm-trixie AS base
 
 RUN apt-get update && apt-get install -y \
     git \
