@@ -362,6 +362,11 @@ class CatalogFilters
             }
             $closest = $vocabulary->sortBy(fn ($candidate) => levenshtein($word, $candidate))->first();
 
+            // An empty catalog has no closest word.
+            if ($closest === null) {
+                return $word;
+            }
+
             return levenshtein($word, $closest) <= max(1, intdiv(mb_strlen($word), 3)) ? $closest : $word;
         }, $words);
 

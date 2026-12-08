@@ -110,7 +110,8 @@ class SmartphoneController extends Controller
     public function adminIndex(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $sort = array_key_exists($request->query('sort'), self::ADMIN_SORTS) ? $request->query('sort') : 'newest';
+        $sort = (string) $request->query('sort', '');
+        $sort = array_key_exists($sort, self::ADMIN_SORTS) ? $sort : 'newest';
         [$column, $direction] = self::ADMIN_SORTS[$sort];
 
         $smartphones = Smartphone::query()
