@@ -61,7 +61,7 @@
         <div class="space-y-3 text-gray-700 leading-relaxed">
             <p>{{ __('Your data is never sold or shared. One outside service is involved in delivering the site:') }}</p>
             <ul class="list-disc pl-5 space-y-1">
-                <li>{{ __('Cloudflare routes the connection to the home server. Your browser's encrypted connection ends at Cloudflare, which passes each request, including your IP address, on to the server through a second encrypted connection.') }}</li>
+                <li>{{ __('Cloudflare routes the connection to the home server. Your browser’s encrypted connection ends at Cloudflare, which passes each request, including your IP address, on to the server through a second encrypted connection.') }}</li>
             </ul>
         </div>
     </section>
