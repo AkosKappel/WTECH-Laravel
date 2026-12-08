@@ -218,7 +218,7 @@ The sections below cover the same topics.
 | Layer | Technology |
 |---|---|
 | **Backend** | PHP 8.5, Laravel 13 (MVC, Eloquent ORM, Blade) |
-| **Database** | PostgreSQL 18 |
+| **Database** | PostgreSQL 19 |
 | **Frontend** | Blade templates, Tailwind CSS 4, vanilla JavaScript |
 | **Auth** | Laravel Breeze (customised), Gates & Policies |
 | **Build** | Tailwind CLI (only the classes the templates use end up in the ~50 KB stylesheet), run in a Node 24 container |
@@ -480,7 +480,7 @@ The seeder creates an administrator account:
 |---|---|---|
 | Nginx (web server) | `wtech-nginx` | `8080` (`APP_BIND`/`APP_PORT`) |
 | PHP-FPM 8.5 (application) | `wtech-app` | – |
-| PostgreSQL 18 | `wtech-db` | `5432` (`DB_HOST_PORT`, localhost only) |
+| PostgreSQL 19 | `wtech-db` | `5432` (`DB_HOST_PORT`, localhost only) |
 | Laravel scheduler (runs the demo reset and works off the queue every minute) | `wtech-scheduler` | – |
 
 The container names start with `CONTAINER_PREFIX` (default `wtech`) and the database is published on `DB_HOST_PORT` (default `5432`), so a second copy of the project, for example a staging checkout, can run next to this one with its own values.
@@ -538,7 +538,7 @@ docker compose exec db createdb -U wtech wtech_testing   # first time only; use 
 docker compose exec app php artisan test
 ```
 
-[GitHub Actions](.github/workflows/tests.yml) runs the same suite against PostgreSQL 18 on every push and pull request.
+[GitHub Actions](.github/workflows/tests.yml) runs the same suite against PostgreSQL 19 on every push and pull request.
 
 ## Routes Overview
 

@@ -11,7 +11,7 @@ jobs:
     services:
       # same major version as docker-compose.yml; the migrations need pg_trgm and unaccent
       postgres:
-        image: postgres:18
+        image: postgres:19
         env:
           POSTGRES_DB: wtech_testing
           POSTGRES_USER: wtech
