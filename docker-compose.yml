@@ -85,7 +85,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - dbdata18:/var/lib/postgresql
+      - dbdata19:/var/lib/postgresql
     ports:
       - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
     networks:
@@ -107,6 +107,6 @@ networks:
     driver: bridge
 
 volumes:
-  # PostgreSQL 18 data (postgres:18 mounts /var/lib/postgresql)
-  dbdata18:
+  # PostgreSQL 19 data (postgres:19 mounts /var/lib/postgresql)
+  dbdata19:
     driver: local
