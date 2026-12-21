@@ -13,8 +13,8 @@ services:
       dockerfile: Dockerfile
       target: base
     # one image for the app and the scheduler (both run the same code)
-    image: ${CONTAINER_PREFIX:-wtech}-laravel-app
-    container_name: ${CONTAINER_PREFIX:-wtech}-app
+    image: ${CONTAINER_PREFIX:-wtech-dev}-laravel-app
+    container_name: ${CONTAINER_PREFIX:-wtech-dev}-app
     restart: unless-stopped
     logging: *logging
     deploy:
@@ -33,8 +33,8 @@ services:
       context: .
       dockerfile: Dockerfile
       target: base
-    image: ${CONTAINER_PREFIX:-wtech}-laravel-app
-    container_name: ${CONTAINER_PREFIX:-wtech}-scheduler
+    image: ${CONTAINER_PREFIX:-wtech-dev}-laravel-app
+    container_name: ${CONTAINER_PREFIX:-wtech-dev}-scheduler
     restart: unless-stopped
     logging: *logging
     deploy:
@@ -53,7 +53,7 @@ services:
 
   nginx:
     image: nginx:1.31-alpine
-    container_name: ${CONTAINER_PREFIX:-wtech}-nginx
+    container_name: ${CONTAINER_PREFIX:-wtech-dev}-nginx
     restart: unless-stopped
     logging: *logging
     deploy:
@@ -73,7 +73,7 @@ services:
 
   db:
     image: postgres:19
-    container_name: ${CONTAINER_PREFIX:-wtech}-db
+    container_name: ${CONTAINER_PREFIX:-wtech-dev}-db
     restart: unless-stopped
     logging: *logging
     deploy:

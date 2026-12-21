@@ -478,12 +478,12 @@ The seeder creates an administrator account:
 
 | Service | Container | Port |
 |---|---|---|
-| Nginx (web server) | `wtech-nginx` | `8080` (`APP_BIND`/`APP_PORT`) |
-| PHP-FPM 8.6 (application) | `wtech-app` | – |
-| PostgreSQL 19 | `wtech-db` | `5432` (`DB_HOST_PORT`, localhost only) |
-| Laravel scheduler (runs the demo reset and works off the queue every minute) | `wtech-scheduler` | – |
+| Nginx (web server) | `wtech-dev-nginx` | `8080` (`APP_BIND`/`APP_PORT`) |
+| PHP-FPM 8.6 (application) | `wtech-dev-app` | – |
+| PostgreSQL 19 | `wtech-dev-db` | `5432` (`DB_HOST_PORT`, localhost only) |
+| Laravel scheduler (runs the demo reset and works off the queue every minute) | `wtech-dev-scheduler` | – |
 
-The container names start with `CONTAINER_PREFIX` (default `wtech`) and the database is published on `DB_HOST_PORT` (default `5432`), so a second copy of the project, for example a staging checkout, can run next to this one with its own values.
+The container names start with `CONTAINER_PREFIX` (default `wtech-dev`, `wtech-prod` on the server) and the database is published on `DB_HOST_PORT` (default `5432`), so a second copy of the project, for example a staging checkout, can run next to this one with its own values.
 
 PostgreSQL is published only on `127.0.0.1`, so a database client can connect from the host itself (or through an SSH tunnel), but not from other machines.
 
