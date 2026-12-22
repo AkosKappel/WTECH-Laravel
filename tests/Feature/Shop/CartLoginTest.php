@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shop;
 
 use App\Facades\Cart;
+use App\Models\DiscountCode;
 use App\Models\Smartphone;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
@@ -41,6 +42,23 @@ class CartLoginTest extends TestCase
 
         $this->assertGuest();
         $this->assertSame(1, Cart::count());
+    }
+
+    public function test_logging_in_returns_to_the_page_asked_for_and_keeps_the_guests_choices()
+    {
+        $user = User::factory()->create();
+        DiscountCode::create(['code' => 'DEMO10', 'type' => 'percent', 'value' => 10]);
+        $phone = Smartphone::factory()->create();
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
+        $this->post('/cart/code', ['code' => 'DEMO10']);
+        $this->post(route('compare.toggle', $phone));
+        $this->get('/orders')->assertRedirect(route('login'));
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password'])->assertSessionHasErrors('email');
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('orders'));
+
+        $this->assertSame('DEMO10', Cart::discountCode()?->code);
+        $this->get('/')->assertSee('Compare (1)');
     }
 
     public function test_a_session_from_the_old_cart_package_still_works()

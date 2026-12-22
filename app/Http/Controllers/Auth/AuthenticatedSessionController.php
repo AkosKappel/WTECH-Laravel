@@ -29,15 +29,13 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request)
     {
-        // the cart outlives the fresh session, also when the login fails
-        $guestCart = Cart::content();
-        $request->session()->flush();
-        Cart::fill($guestCart);
-
         // the Login event merges in the cart saved at the last logout (RestoreSavedCart)
         $request->authenticate();
 
+        // the visitor keeps the session's data (cart, comparison, the page they were sent here from) under a new ID
         $request->session()->regenerate();
+        // only guests are offered an account at the end of the checkout
+        $request->session()->forget('showCreateAccount');
 
         return redirect()->intended('/');
     }
