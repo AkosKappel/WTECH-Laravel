@@ -46,10 +46,10 @@ Route::get('/finishRegister', [RegisteredUserController::class, 'redirectAfterOr
 Route::post('/finishRegister', [RegisteredUserController::class, 'storeAfterOrder'])->middleware('throttle:signup')->name('storeAfterOrder');
 
 Route::get('/orders', [OrderController::class, 'history'])->middleware(['auth'])->name('orders');
-Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware(['auth'])->name('orders.show')->whereNumber('order');
-Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware(['auth', 'throttle:shop'])->name('orders.cancel')->whereNumber('order');
+Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware(['auth'])->name('orders.show');
+Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware(['auth', 'throttle:shop'])->name('orders.cancel');
 // also open to the guest who just placed the order
-Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice')->whereNumber('order');
+Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
 
 Route::get('/passwordChange', [PasswordChangeController::class, 'create'])->middleware(['auth'])->name('passwordChange');
 Route::put('/passwordChange', [PasswordChangeController::class, 'update'])->middleware(['auth', 'throttle:login']);
@@ -79,7 +79,7 @@ Route::middleware(['auth', 'can:adminZone'])->group(function () {
 // Admin: orders and diagnostics, for the real admin only (demo admins never see customer data)
 Route::middleware(['auth', 'can:isAdmin'])->group(function () {
     Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders');
-    Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.status')->whereNumber('order');
+    Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.status');
     Route::get('/admin/error-test', [ShopController::class, 'errorTest'])->name('admin.error-test');
     Route::get('/admin/errors', [ErrorLogController::class, 'index'])->name('admin.errors');
     Route::get('/admin/stats', [StatsController::class, 'index'])->name('admin.stats');
@@ -92,9 +92,9 @@ Route::middleware(['auth', 'can:isAdmin'])->group(function () {
     Route::delete('/admin/maintenance', [MaintenanceController::class, 'destroy'])->name('admin.maintenance.destroy');
     Route::get('/admin/codes', [DiscountCodeController::class, 'index'])->name('admin.codes');
     Route::post('/admin/codes', [DiscountCodeController::class, 'store'])->name('admin.codes.store');
-    Route::get('/admin/codes/{code}/edit', [DiscountCodeController::class, 'edit'])->name('admin.codes.edit')->whereNumber('code');
-    Route::put('/admin/codes/{code}', [DiscountCodeController::class, 'update'])->name('admin.codes.update')->whereNumber('code');
-    Route::delete('/admin/codes/{code}', [DiscountCodeController::class, 'destroy'])->name('admin.codes.destroy')->whereNumber('code');
+    Route::get('/admin/codes/{code}/edit', [DiscountCodeController::class, 'edit'])->name('admin.codes.edit');
+    Route::put('/admin/codes/{code}', [DiscountCodeController::class, 'update'])->name('admin.codes.update');
+    Route::delete('/admin/codes/{code}', [DiscountCodeController::class, 'destroy'])->name('admin.codes.destroy');
 });
 
 // Demo admin account, one click from the login page
@@ -108,7 +108,7 @@ Route::get('/smartphones/{smartphone}/', [SmartphoneController::class, 'show'])-
 
 // Reviews, wishlist and comparison
 Route::post('/smartphones/{smartphone}/reviews', [ReviewController::class, 'store'])->middleware(['auth', 'throttle:shop'])->name('reviews.store');
-Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->middleware(['auth', 'throttle:shop'])->name('reviews.destroy')->whereNumber('review');
+Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->middleware(['auth', 'throttle:shop'])->name('reviews.destroy');
 Route::get('/wishlist', [WishlistController::class, 'index'])->middleware('auth')->name('wishlist');
 Route::post('/wishlist/{smartphone}', [WishlistController::class, 'toggle'])->middleware(['auth', 'throttle:shop'])->name('wishlist.toggle');
 Route::get('/notifications', [NotificationController::class, 'index'])->middleware('auth')->name('notifications');

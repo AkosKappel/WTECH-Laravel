@@ -7,6 +7,7 @@ use App\Support\TranslationOverrideLoader;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,6 +37,12 @@ class AppServiceProvider extends ServiceProvider
         // product URLs are "<id>-<slug>", e.g. /smartphones/24-apple-iphone-15-pro-256gb; anything
         // else (e.g. /smartphones/abc) falls through to the smart 404
         Route::pattern('smartphone', '[0-9]+(-[a-z0-9-]*)?');
+        // short enough for a bigint column, so a made-up number is a 404 and not a database error
+        Route::patterns(array_fill_keys(['order', 'review', 'code'], '[0-9]{1,18}'));
+
+        // the framework accepts any integer as ?page=, and the row offset of a huge one overflows
+        Paginator::currentPageResolver(fn ($name = 'page') => filter_var(request()->input($name), FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => 1_000_000]]) ?: 1);
 
         // a guest order may have the same e-mail as an account: logins and password resets mean the account
         Auth::provider('accounts-first', fn ($app, array $config) => (new EloquentUserProvider($app['hash'], $config['model']))

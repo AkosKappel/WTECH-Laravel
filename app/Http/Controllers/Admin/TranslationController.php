@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\CatalogFilters;
 use App\Support\TranslationKeys;
 use App\Support\TranslationOverrideLoader;
 use Illuminate\Http\Request;
@@ -83,7 +84,7 @@ class TranslationController extends Controller
     public function index(Request $request)
     {
         $filter = in_array($request->query('filter'), self::FILTERS, true) ? $request->query('filter') : 'all';
-        $search = trim((string) $request->query('q', ''));
+        $search = CatalogFilters::searchText($request->query('q'));
         $rows = $this->rows();
 
         $progress = collect($this->locales())->mapWithKeys(fn ($locale) => [

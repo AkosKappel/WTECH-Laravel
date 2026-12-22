@@ -7,6 +7,7 @@ use App\Models\Color;
 use App\Models\Smartphone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -101,7 +102,7 @@ class CatalogFilters
         $filters = new static;
         $input = $request->query();
 
-        $filters->q = trim(Str::limit((string) ($input['q'] ?? ''), 100, ''));
+        $filters->q = self::searchText($input['q'] ?? null);
         $filters->brands = $filters->pick([...$filters->values($request->route('brand') ?? []), ...$filters->values($input['brand'] ?? [])], array_keys($filters->brandIds));
         $filters->colors = $filters->pick($filters->values($input['color'] ?? []), array_keys($filters->colorIds));
         $filters->ram = $filters->pick($filters->values($input['ram'] ?? []), self::RAM);
@@ -110,7 +111,7 @@ class CatalogFilters
         $filters->inStock = ($input['stock'] ?? '') === 'in';
         $filters->onSale = ($input['sale'] ?? '') === 'on';
         $filters->sort = in_array($input['sort'] ?? null, self::SORTS, true) ? $input['sort'] : null;
-        $filters->page = max(1, (int) ($input['page'] ?? 1));
+        $filters->page = Paginator::resolveCurrentPage();
 
         if (isset($input['price'])) {
             [$filters->priceMin, $filters->priceMax] = self::parsePrice($input['price']);
@@ -126,6 +127,15 @@ class CatalogFilters
         $filters->normalise();
 
         return $filters;
+    }
+
+    /**
+     * Search text from a query parameter; anything that isn't text (?q[]=…) is no search, and
+     * bytes that aren't UTF-8 are replaced, because Postgres refuses them.
+     */
+    public static function searchText($value): string
+    {
+        return is_string($value) ? trim(Str::limit(mb_scrub($value), 100, '')) : '';
     }
 
     /**
@@ -146,7 +156,7 @@ class CatalogFilters
     private function readLegacy(array $input)
     {
         if (isset($input['search'])) {
-            $this->q = $this->q !== '' ? $this->q : trim((string) $input['search']);
+            $this->q = $this->q !== '' ? $this->q : self::searchText($input['search']);
             $this->legacy = true;
         }
         foreach (['min-price' => 'priceMin', 'max-price' => 'priceMax'] as $key => $property) {
@@ -711,8 +721,8 @@ class CatalogFilters
         $values = is_array($value) ? $value : explode(',', (string) $value);
 
         return array_values(array_filter(array_map(function ($item) {
-            return mb_strtolower(trim((string) $item));
-        }, $values), 'strlen'));
+            return mb_strtolower(trim($item));
+        }, array_filter($values, 'is_string')), 'strlen'));
     }
 
     private function pick(array $values, array $allowed)

@@ -53,6 +53,21 @@ class CatalogTest extends TestCase
         );
     }
 
+    public function test_malformed_parameters_are_ignored_instead_of_failing()
+    {
+        $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X']);
+
+        foreach (['q[]=a', 'brand[][]=a', 'sort[]=name', 'page[]=2', 'page=9223372036854775807', 'page=99999999999999999999', 'search[]=a'] as $query) {
+            $this->getJson('/api/smartphones?'.$query)->assertOk()->assertJsonPath('data.0.id', $phone->id);
+            $this->followingRedirects()->get('/smartphones?'.$query)->assertOk()->assertSee('Nebula Phone X');
+        }
+        $this->getJson('/api/smartphones?q=nebula%FF')->assertOk();
+        $this->getJson('/search/suggest?q[]=nebula')->assertOk();
+        $this->get('/orders/99999999999999999999/invoice')->assertNotFound();
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin?q[]=a&sort[]=name&page=9223372036854775807')->assertOk();
+        $this->get('/admin/translations?q[]=a')->assertOk();
+    }
+
     private function order(array $counts): Order
     {
         $order = Order::create([
