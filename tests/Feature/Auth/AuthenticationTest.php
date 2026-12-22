@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -28,6 +29,23 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect('/');
+    }
+
+    public function test_a_password_change_signs_out_other_devices_only()
+    {
+        $user = User::factory()->create();
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->get('/profile')->assertOk();
+
+        $this->put('/passwordChange', ['oldPassword' => 'password', 'newPassword' => 'a-new-password'])->assertSessionHasNoErrors();
+        auth()->forgetGuards();
+        $this->get('/profile')->assertOk();
+
+        // the password is changed on another device
+        $user->fresh()->update(['password' => Hash::make('changed-elsewhere')]);
+        auth()->forgetGuards();
+        $this->get('/profile')->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_users_can_not_authenticate_with_invalid_password()

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rules;
@@ -39,6 +40,8 @@ class PasswordChangeController extends Controller
         ]);
 
         $request->user()->update(['password' => Hash::make($request->newPassword)]);
+        // AuthenticateSession signs the other devices out; this one keeps its "remember me" cookie
+        Auth::logoutOtherDevices($request->newPassword);
 
         return redirect()->route('profile');
     }

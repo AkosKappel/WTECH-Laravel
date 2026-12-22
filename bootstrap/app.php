@@ -19,6 +19,7 @@ use Illuminate\Http\Middleware\ValidatePathEncoding;
 use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             ShareErrorsFromSession::class,
             PreventRequestForgery::class,
+            // a new password ends the account's sessions on other devices
+            AuthenticateSession::class,
             SubstituteBindings::class,
             RecordPageView::class,
         ]);
