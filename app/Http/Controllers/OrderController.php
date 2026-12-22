@@ -57,16 +57,6 @@ class OrderController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @return Application|RedirectResponse|Redirector
@@ -87,29 +77,11 @@ class OrderController extends Controller
                 : __('An account with this e-mail already exists. Please log in to order with it.'),
         ]);
 
-        // Ak je používateľ prihlásený
+        $details = $request->all([...Address::FIELDS, 'email']);
         if (Auth::check()) {
-            User::find(Auth()->user()->id)->update([
-                'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'phone_number' => $request->phone_number,
-                'email' => $request->email,
-                'street' => $request->street,
-                'descriptive_number' => $request->descriptive_number,
-                'city' => $request->city,
-                'country' => $request->country,
-            ]);
+            $request->user()->update($details);
         } else {
-            $request->session()->put([
-                'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'phone_number' => $request->phone_number,
-                'email' => $request->email,
-                'street' => $request->street,
-                'descriptive_number' => $request->descriptive_number,
-                'city' => $request->city,
-                'country' => $request->country,
-            ]);
+            $request->session()->put($details);
         }
 
         return redirect()->route('delivery');
@@ -192,10 +164,7 @@ class OrderController extends Controller
             if (Auth::check()) {
                 $user = Auth::user();
             } else {
-                $details = $request->session()->only([
-                    'email', 'first_name', 'last_name', 'phone_number',
-                    'street', 'descriptive_number', 'city', 'country',
-                ]);
+                $details = $request->session()->only([...Address::FIELDS, 'email']);
                 // an earlier guest order with this e-mail gets the new details, so a later
                 // account created from it never exposes the previous customer's address
                 $user = User::whereNull('password')->firstWhere('email', $details['email']);

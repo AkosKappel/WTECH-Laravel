@@ -145,36 +145,7 @@ class SmartphoneController extends Controller
     {
         $request->validate($this->rules($request));
 
-        if ($request->color != null) {
-            $color_id = Color::firstWhere('name_en', $request->color)->id;
-        } else {
-            $color_id = null;
-        }
-
-        if ($request->brand != null) {
-            $brand_id = Brand::firstWhere('name', $request->brand)->id;
-        } else {
-            $brand_id = null;
-        }
-
-        $smartphone = Smartphone::create([
-            'name' => $request->name,
-            'price' => $request->price,
-            ...$this->saleFields($request),
-            'quantity' => $request->quantity,
-            'description' => $request->description,
-            'description_translations' => $this->descriptionTranslations($request),
-            'operating_system' => $request->operating_system,
-            'os_version' => $request->os_version,
-            'display_size' => $request->display_size,
-            'resolution' => $request->resolution,
-            'height' => $request->height,
-            'width' => $request->width,
-            'thickness' => $request->thickness,
-            'ram' => $request->ram,
-            'color_id' => $color_id,
-            'brand_id' => $brand_id,
-        ]);
+        $smartphone = Smartphone::create($this->attributes($request));
         if ($request->user()->isDemoAdmin()) {
             $smartphone->forceFill(['demo_owner_id' => $request->user()->id])->save();
         }
@@ -237,36 +208,7 @@ class SmartphoneController extends Controller
             Image::storeUpload($image, $smartphone);
         }
 
-        if ($request->color != null) {
-            $color_id = Color::firstWhere('name_en', $request->color)->id;
-        } else {
-            $color_id = null;
-        }
-
-        if ($request->brand != null) {
-            $brand_id = Brand::firstWhere('name', $request->brand)->id;
-        } else {
-            $brand_id = null;
-        }
-
-        $smartphone->update([
-            'name' => $request->name,
-            'price' => $request->price,
-            ...$this->saleFields($request),
-            'quantity' => $request->quantity,
-            'description' => $request->description,
-            'description_translations' => $this->descriptionTranslations($request),
-            'operating_system' => $request->operating_system,
-            'os_version' => $request->os_version,
-            'display_size' => $request->display_size,
-            'resolution' => $request->resolution,
-            'height' => $request->height,
-            'width' => $request->width,
-            'thickness' => $request->thickness,
-            'ram' => $request->ram,
-            'color_id' => $color_id,
-            'brand_id' => $brand_id,
-        ]);
+        $smartphone->update($this->attributes($request));
 
         return redirect()->route('admin')->with('success_message', __('Product :name was successfully updated!', ['name' => $smartphone->name]));
     }
@@ -291,6 +233,25 @@ class SmartphoneController extends Controller
         }
 
         return back()->with('success_message', __('Product :name was successfully deleted!', ['name' => $smartphone->name]));
+    }
+
+    /**
+     * The phone's columns from the create or edit form; a field left empty clears its column.
+     *
+     * @return array
+     */
+    private function attributes(Request $request)
+    {
+        return [
+            ...$request->all([
+                'name', 'price', 'quantity', 'description', 'operating_system', 'os_version',
+                'display_size', 'resolution', 'height', 'width', 'thickness', 'ram',
+            ]),
+            ...$this->saleFields($request),
+            'description_translations' => $this->descriptionTranslations($request),
+            'color_id' => Color::firstWhere('name_en', $request->color)?->id,
+            'brand_id' => Brand::firstWhere('name', $request->brand)?->id,
+        ];
     }
 
     /**

@@ -2,20 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Support\Address;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * The signed-in user's profile.
      *
      * @return Application|Factory|View
      */
@@ -25,47 +23,7 @@ class UserController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @return Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @return Response
-     */
-    public function show(User $user)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @return Response
-     */
-    public function edit(User $user)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
+     * Save the profile.
      *
      * @return RedirectResponse
      */
@@ -80,27 +38,8 @@ class UserController extends Controller
             'email.unique' => __('This e-mail is already used by another account.'),
         ]);
 
-        User::find(Auth()->user()->id)->update([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'phone_number' => $request->phone_number,
-            'email' => $request->email,
-            'street' => $request->street,
-            'descriptive_number' => $request->descriptive_number,
-            'city' => $request->city,
-            'country' => $request->country,
-        ]);
+        $request->user()->update($request->all([...Address::FIELDS, 'email']));
 
         return redirect()->route('profile')->with('success_message', __('Changes saved.'));
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @return Response
-     */
-    public function destroy(User $user)
-    {
-        //
     }
 }

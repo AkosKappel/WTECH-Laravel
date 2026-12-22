@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Rules\MatchOldPassword;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -27,7 +25,6 @@ class PasswordChangeController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  User  $user
      * @return RedirectResponse
      */
     public function update(Request $request)
@@ -35,11 +32,13 @@ class PasswordChangeController extends Controller
         abort_if($request->user()->isDemoAdmin(), 403, __('The demo admin account cannot be changed.'));
 
         $request->validate([
-            'oldPassword' => ['required', new MatchOldPassword],
+            'oldPassword' => ['required', 'current_password'],
             'newPassword' => ['required', Rules\Password::defaults()],
+        ], [
+            'oldPassword.current_password' => __('The :attribute is incorrect.'),
         ]);
 
-        User::find(Auth()->user()->id)->update(['password' => Hash::make($request->newPassword)]);
+        $request->user()->update(['password' => Hash::make($request->newPassword)]);
 
         return redirect()->route('profile');
     }

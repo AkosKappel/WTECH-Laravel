@@ -22,6 +22,9 @@ class Address
         'Slovakia', 'Slovenia', 'Spain', 'Sweden', 'Switzerland', 'United Kingdom',
     ];
 
+    /** The form fields, named like the columns of the users table; the e-mail has its own rules. */
+    const FIELDS = ['first_name', 'last_name', 'phone_number', 'street', 'descriptive_number', 'city', 'country'];
+
     /** Letters (any alphabet) with spaces, hyphens, apostrophes and dots: "Anna-Mária", "O'Neill", "St. Pölten". */
     const NAME_PATTERN = "/^[\\pL\\pM][\\pL\\pM\\s'’.\\-]*$/u";
 
