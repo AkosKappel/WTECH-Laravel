@@ -76,7 +76,7 @@
             <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ __('Specifications') }}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach ([
-                    'ram' => [__('RAM (GB)'), 'number', '1'],
+                    'ram' => [__('RAM (MB)'), 'number', '1'],
                     'operating_system' => [__('Operating system'), 'text', null],
                     'os_version' => [__('OS version'), 'number', '1'],
                     'display_size' => [__('Display size (inches)'), 'number', '.01'],
