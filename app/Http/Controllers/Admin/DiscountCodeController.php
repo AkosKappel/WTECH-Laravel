@@ -51,7 +51,7 @@ class DiscountCodeController extends Controller
             'code' => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9_-]+$/', Rule::unique('discount_codes', 'code')->ignore($code)],
             'type' => ['required', Rule::in(DiscountCode::TYPES)],
             'value' => ['required', 'numeric', 'gt:0', $request->type === 'percent' ? 'max:100' : 'max:100000'],
-            'min_order' => 'nullable|numeric|min:0',
+            'min_order' => 'nullable|numeric|min:0|max:100000',
             'expires_at' => 'nullable|date',
             'usage_limit' => 'nullable|integer|min:1',
             'per_customer_limit' => 'nullable|integer|min:1',

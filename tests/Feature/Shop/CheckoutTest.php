@@ -7,6 +7,7 @@ use App\Models\Smartphone;
 use App\Models\User;
 use App\Facades\Cart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase
@@ -50,6 +51,20 @@ class CheckoutTest extends TestCase
         $this->assertEquals(3, $phone->fresh()->quantity);
         $this->assertEquals(0, Cart::count());
         $this->get(route('order.complete'))->assertOk();
+    }
+
+    public function test_amounts_are_stored_to_the_cent()
+    {
+        $phone = Smartphone::factory()->create(['price' => 0.1, 'quantity' => 5]);
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 3]);
+
+        $this->checkoutUpToPayment();
+        $this->post('/payment', ['payment' => 'Cash on Delivery']);
+
+        // raw column values: floating point would sum these to 0.30000000000000004
+        $this->assertSame('0.30', DB::table('orders')->value('total_price'));
+        $this->assertSame('0.10', DB::table('order_smartphone')->value('price'));
+        $this->assertSame('0.30', DB::table('order_smartphone')->selectRaw('sum(price * count) as total')->value('total'));
     }
 
     public function test_payment_with_an_empty_cart_goes_back_to_the_cart()

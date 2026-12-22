@@ -52,6 +52,9 @@ class Smartphone extends Model
     }
 
     protected $casts = [
+        // decimal columns arrive as strings
+        'price' => 'float',
+        'sale_price' => 'float',
         'description_translations' => 'array',
         'sale_starts_at' => 'datetime',
         'sale_ends_at' => 'datetime',

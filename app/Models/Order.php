@@ -36,6 +36,13 @@ class Order extends Model
         'status' => 'new',
     ];
 
+    protected $casts = [
+        // decimal columns arrive as strings
+        'total_price' => 'float',
+        'subtotal' => 'float',
+        'discount' => 'float',
+    ];
+
     /**
      * Translated status, e.g. "Shipped".
      */

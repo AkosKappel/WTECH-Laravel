@@ -334,8 +334,9 @@ class SmartphoneController extends Controller
 
         return [
             'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'quantity' => 'required|integer|min:0',
+            // the limits keep the largest possible order total within its decimal column
+            'price' => 'required|numeric|min:0|max:100000',
+            'quantity' => 'required|integer|min:0|max:10000',
             'sale_price' => 'nullable|numeric|min:0|lt:price',
             'sale_starts_at' => 'nullable|date',
             'sale_ends_at' => $request->filled('sale_starts_at') ? 'nullable|date|after:sale_starts_at' : 'nullable|date',
