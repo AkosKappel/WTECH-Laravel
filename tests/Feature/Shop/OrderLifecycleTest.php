@@ -131,4 +131,46 @@ class OrderLifecycleTest extends TestCase
             ->assertSee('€0.00')
             ->assertDontSee('2 sold');
     }
+
+    public function test_customers_cancel_their_own_order_until_it_is_shipped()
+    {
+        Notification::fake();
+        $order = $this->order(['status' => 'paid']);
+        $this->post(route('orders.cancel', $order))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())->post(route('orders.cancel', $order))->assertNotFound();
+
+        $this->actingAs($order->user)->get(route('orders.show', $order))->assertSee('Cancel order');
+        $this->actingAs($order->user)->post(route('orders.cancel', $order))->assertSessionHasNoErrors();
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertSame(5, $this->stock($order));
+        $this->actingAs($order->user)->get(route('orders.show', $order))->assertDontSee('Cancel order');
+        // customers know what they just did themselves
+        Notification::assertNothingSentTo($order->user);
+
+        $shipped = $this->order(['status' => 'shipped']);
+        $this->actingAs($shipped->user)->post(route('orders.cancel', $shipped))->assertSessionHasErrors('status');
+        $this->assertSame('shipped', $shipped->fresh()->status);
+        $this->assertSame(3, $this->stock($shipped));
+    }
+
+    public function test_the_invoice_is_only_for_the_customer_admins_and_the_guest_who_just_ordered()
+    {
+        $order = $this->order(['subtotal' => 220, 'discount' => 20, 'discount_code' => 'DEMO20']);
+        $invoice = route('orders.invoice', $order);
+
+        $this->get($invoice)->assertNotFound();
+        $this->withSession(['lastOrderId' => $order->id])->get($invoice)
+            ->assertOk()
+            ->assertSee($order->number)
+            ->assertSeeInOrder(['€220.00', 'DEMO20', '€20.00', '€200.00']);
+        $this->flushSession();
+
+        $this->actingAs(User::factory()->create())->get($invoice)->assertNotFound();
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get($invoice)->assertOk();
+        $this->actingAs($order->user)->get($invoice)->assertOk();
+
+        $order->changeStatus('cancelled');
+        $this->actingAs($order->user)->get($invoice)->assertNotFound();
+        $this->actingAs($order->user)->get(route('orders.show', $order))->assertDontSee($invoice);
+    }
 }

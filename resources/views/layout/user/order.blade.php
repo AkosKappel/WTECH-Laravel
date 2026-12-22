@@ -41,6 +41,17 @@
             @endcan
 
             @include('layout.order.partials.summary')
+
+            <div class="flex flex-wrap gap-3">
+                @include('layout.order.partials.invoice-link')
+                @if (auth()->id() === $order->user_id && $order->isCancellableByCustomer())
+                    <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return window.confirm(this.dataset.confirm)"
+                          data-confirm="{{ __('Cancel order :number? This can\'t be undone.', ['number' => $order->number]) }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-red-200 bg-white text-sm font-medium text-red-700 hover:bg-red-50"><x-icon name="x"/>{{ __('Cancel order') }}</button>
+                    </form>
+                @endif
+            </div>
         </div>
     </main>
 

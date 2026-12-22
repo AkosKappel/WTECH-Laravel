@@ -35,6 +35,7 @@
             </div>
 
             @include('layout.order.partials.summary')
+            @include('layout.order.partials.invoice-link')
 
             {{-- Create Account (guests who ticked the checkbox at checkout) --}}
             @if ($canCreateAccount)

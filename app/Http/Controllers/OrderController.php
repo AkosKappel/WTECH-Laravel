@@ -283,6 +283,31 @@ class OrderController extends Controller
     }
 
     /**
+     * Customers cancel their own order while nothing has been sent.
+     */
+    public function cancel(Request $request, Order $order)
+    {
+        abort_unless($order->user_id === $request->user()->id, 404);
+        if (!$order->changeStatus(Order::CANCELLED, Order::CUSTOMER_CANCELLABLE)) {
+            return back()->withErrors(['status' => __('Order :number can no longer be cancelled.', ['number' => $order->number])]);
+        }
+
+        return back()->with('success_message', __('Order :number was cancelled.', ['number' => $order->number]));
+    }
+
+    /**
+     * Printable invoice for the order's customer, an admin, or the guest who just placed the order.
+     */
+    public function invoice(Request $request, Order $order)
+    {
+        $user = $request->user();
+        $allowed = $order->user_id === $user?->id || $user?->can('isAdmin') || $request->session()->get('lastOrderId') === $order->id;
+        abort_unless($allowed && $order->status !== Order::CANCELLED, 404);
+
+        return view('layout.order.invoice', ['order' => $order->load(['smartphones', 'user'])]);
+    }
+
+    /**
      * Change an order's status (admins only) and tell the customer.
      */
     public function updateStatus(Request $request, Order $order)

@@ -45,6 +45,9 @@ Route::post('/finishRegister', [RegisteredUserController::class, 'storeAfterOrde
 
 Route::get('/orders', [OrderController::class, 'history'])->middleware(['auth'])->name('orders');
 Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware(['auth'])->name('orders.show')->whereNumber('order');
+Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware(['auth', 'throttle:shop'])->name('orders.cancel')->whereNumber('order');
+// also open to the guest who just placed the order
+Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice')->whereNumber('order');
 
 Route::get('/passwordChange', [PasswordChangeController::class, 'create'])->middleware(['auth'])->name('passwordChange');
 Route::put('/passwordChange', [PasswordChangeController::class, 'update'])->middleware(['auth', 'throttle:login']);
