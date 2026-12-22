@@ -1,12 +1,4 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => __('All products') . ' | SmartTech'])
-</head>
-
-<body class="font-sans bg-gray-50 flex flex-col min-h-screen">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="__('All products') . ' | SmartTech'">
     <main class="grow py-12">
         @include('layout.admin.partials.nav')
 
@@ -130,67 +122,67 @@
         </div>
     </main>
 
-    @include('layout.partials.footer')
-    <script>
-        // live search: typing (after a short pause), the sort menu and the page links load only the
-        // results and swap them in, keeping the address bar in step; without JavaScript the form works as usual
-        (function () {
-            const form = document.querySelector('[data-admin-search]');
-            const input = form.querySelector('input[name="q"]');
-            const results = document.querySelector('[data-admin-results]');
-            let timer;
-            let request;
+    <x-slot:scripts>
+        <script>
+            // live search: typing (after a short pause), the sort menu and the page links load only the
+            // results and swap them in, keeping the address bar in step; without JavaScript the form works as usual
+            (function () {
+                const form = document.querySelector('[data-admin-search]');
+                const input = form.querySelector('input[name="q"]');
+                const results = document.querySelector('[data-admin-results]');
+                let timer;
+                let request;
 
-            function load(url, push) {
-                request?.abort();
-                request = new AbortController();
-                results.classList.add('opacity-50');
-                fetch(url, { signal: request.signal, headers: { 'Accept': 'text/html' } })
-                    .then((response) => response.ok ? response.text() : Promise.reject(response.status))
-                    .then(function (html) {
-                        const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-admin-results]');
-                        results.replaceChildren(...fresh.childNodes);
-                        results.classList.remove('opacity-50');
-                        if (push) history.pushState(null, '', url);
-                    })
-                    .catch(function (error) {
-                        if (error?.name !== 'AbortError') window.location.assign(url);
-                    });
-            }
-
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                clearTimeout(timer);
-                const params = new URLSearchParams(new FormData(form));
-                if (!params.get('q')) params.delete('q');
-                const query = params.toString();
-                load(form.action + (query ? '?' + query : ''), true);
-            });
-            input.addEventListener('input', function () {
-                clearTimeout(timer);
-                timer = setTimeout(() => form.requestSubmit(), 300);
-            });
-            results.addEventListener('click', function (event) {
-                const link = event.target.closest('nav a[href]');
-                if (link) {
-                    event.preventDefault();
-                    load(link.href, true);
-                    results.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                function load(url, push) {
+                    request?.abort();
+                    request = new AbortController();
+                    results.classList.add('opacity-50');
+                    fetch(url, { signal: request.signal, headers: { 'Accept': 'text/html' } })
+                        .then((response) => response.ok ? response.text() : Promise.reject(response.status))
+                        .then(function (html) {
+                            const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-admin-results]');
+                            results.replaceChildren(...fresh.childNodes);
+                            results.classList.remove('opacity-50');
+                            if (push) history.pushState(null, '', url);
+                        })
+                        .catch(function (error) {
+                            if (error?.name !== 'AbortError') window.location.assign(url);
+                        });
                 }
-            });
-            window.addEventListener('popstate', function () {
-                const params = new URL(window.location.href).searchParams;
-                input.value = params.get('q') || '';
-                form.querySelector('select[name="sort"]').value = params.get('sort') || 'newest';
-                load(window.location.href, false);
-            });
-        })();
 
-        // ask before deleting (also for rows swapped in later); without JavaScript the form submits directly
-        document.addEventListener('submit', function (event) {
-            const form = event.target.closest('form[data-confirm]');
-            if (form && !window.confirm(form.dataset.confirm)) event.preventDefault();
-        });
-    </script>
-</body>
-</html>
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    clearTimeout(timer);
+                    const params = new URLSearchParams(new FormData(form));
+                    if (!params.get('q')) params.delete('q');
+                    const query = params.toString();
+                    load(form.action + (query ? '?' + query : ''), true);
+                });
+                input.addEventListener('input', function () {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => form.requestSubmit(), 300);
+                });
+                results.addEventListener('click', function (event) {
+                    const link = event.target.closest('nav a[href]');
+                    if (link) {
+                        event.preventDefault();
+                        load(link.href, true);
+                        results.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                    }
+                });
+                window.addEventListener('popstate', function () {
+                    const params = new URL(window.location.href).searchParams;
+                    input.value = params.get('q') || '';
+                    form.querySelector('select[name="sort"]').value = params.get('sort') || 'newest';
+                    load(window.location.href, false);
+                });
+            })();
+
+            // ask before deleting (also for rows swapped in later); without JavaScript the form submits directly
+            document.addEventListener('submit', function (event) {
+                const form = event.target.closest('form[data-confirm]');
+                if (form && !window.confirm(form.dataset.confirm)) event.preventDefault();
+            });
+        </script>
+    </x-slot:scripts>
+</x-layouts.shop>

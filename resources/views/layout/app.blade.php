@@ -1,26 +1,22 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => 'SmartTech | ' . __('Smartphone Eshop')])
-    @php
-        // the site name and its search box for search results
-        $structuredData = [
-            '@context' => 'https://schema.org',
-            '@type' => 'WebSite',
-            'name' => 'SmartTech',
-            'url' => route('home'),
-            'potentialAction' => [
-                '@type' => 'SearchAction',
-                'target' => route('smartphones') . '?q={search_term_string}',
-                'query-input' => 'required name=search_term_string',
-            ],
-        ];
-    @endphp
-    <script type="application/ld+json">@json($structuredData)</script>
-</head>
-<body class="font-sans text-gray-800 bg-gray-50">
-    @include('layout.partials.header')
-    
+@php
+    // the site name and its search box for search results
+    $structuredData = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => 'SmartTech',
+        'url' => route('home'),
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => route('smartphones') . '?q={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+@endphp
+<x-layouts.shop :title="'SmartTech | ' . __('Smartphone Eshop')" body-class="font-sans text-gray-800 bg-gray-50">
+    <x-slot:head>
+        <script type="application/ld+json">@json($structuredData)</script>
+    </x-slot:head>
+
     <main class="min-h-screen container mx-auto">
 
         {{-- Hero Section --}}
@@ -166,7 +162,7 @@
         </section>
     </main>
 
-    @include('layout.partials.footer')
-    <script src="{{ asset('js/carousel.js') }}?v={{ filemtime(public_path('js/carousel.js')) }}" defer></script>
-</body>
-</html>
+    <x-slot:scripts>
+        <script src="{{ asset('js/carousel.js') }}?v={{ filemtime(public_path('js/carousel.js')) }}" defer></script>
+    </x-slot:scripts>
+</x-layouts.shop>

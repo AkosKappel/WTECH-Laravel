@@ -1,12 +1,5 @@
 {{-- Shared layout for the information pages (About, Contact, Shipping, ...) --}}
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => $title . ' | SmartTech'])
-</head>
-<body class="font-sans text-gray-800 bg-gray-50 flex flex-col min-h-screen">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="$title . ' | SmartTech'" body-class="font-sans text-gray-800 bg-gray-50 flex flex-col min-h-screen">
     <main class="grow py-12 px-4 sm:px-6 lg:px-8">
         <article class="{{ ($wide ?? false) ? 'max-w-5xl' : 'max-w-3xl' }} mx-auto">
             @hasSection('hero')
@@ -32,7 +25,4 @@
             </div>
         </article>
     </main>
-
-    @include('layout.partials.footer')
-</body>
-</html>
+</x-layouts.shop>

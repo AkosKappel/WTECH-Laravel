@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', [
-        'title' => $filters->pageTitle(),
-        'canonical' => $filters->url([], true),
-        // search results and filter combinations are endless near-duplicates; plain pages stay indexed
-        'robots' => $filters->hasActiveFilters() || $filters->sort ? 'noindex,follow' : null,
-    ])
-</head>
-
-<body class="bg-gray-50">
-    @include('layout.partials.header')
-
+{{-- noindex: search results and filter combinations are endless near-duplicates; plain pages stay indexed --}}
+<x-layouts.shop
+    :title="$filters->pageTitle()"
+    :canonical="$filters->url([], true)"
+    :robots="$filters->hasActiveFilters() || $filters->sort ? 'noindex,follow' : null"
+    body-class="bg-gray-50"
+>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="lg:grid lg:grid-cols-4 lg:gap-8">
             {{-- Sidebar Filters --}}
@@ -54,8 +47,7 @@
         </div>
     </div>
 
-    @include('layout.partials.footer')
-
-    <script src="{{ asset('js/catalog-filters.js') }}?v={{ filemtime(public_path('js/catalog-filters.js')) }}" defer></script>
-</body>
-</html>
+    <x-slot:scripts>
+        <script src="{{ asset('js/catalog-filters.js') }}?v={{ filemtime(public_path('js/catalog-filters.js')) }}" defer></script>
+    </x-slot:scripts>
+</x-layouts.shop>

@@ -1,12 +1,4 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => __('Order') . ' ' . $order->number . ' | SmartTech', 'robots' => 'noindex'])
-</head>
-
-<body class="font-sans bg-gray-50 flex flex-col min-h-screen">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="__('Order') . ' ' . $order->number . ' | SmartTech'" robots="noindex">
     <main class="grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="max-w-3xl mx-auto space-y-8">
             <div>
@@ -54,7 +46,4 @@
             </div>
         </div>
     </main>
-
-    @include('layout.partials.footer')
-</body>
-</html>
+</x-layouts.shop>

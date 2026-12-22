@@ -1,12 +1,4 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => __('Orders') . ' | SmartTech'])
-</head>
-
-<body class="font-sans bg-gray-50 flex flex-col min-h-screen">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="__('Orders') . ' | SmartTech'">
     <main class="grow py-12">
         @include('layout.admin.partials.nav')
 
@@ -91,7 +83,4 @@
             {{ $orders->links('layout.partials.pagination') }}
         </div>
     </main>
-
-    @include('layout.partials.footer')
-</body>
-</html>
+</x-layouts.shop>

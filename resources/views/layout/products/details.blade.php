@@ -1,56 +1,51 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @php
-        // link previews can't show SVG illustrations, so those phones get the default image
-        $photo = $smartphone->images->first(fn ($image) => !$image->isIllustration());
-    @endphp
-    @include('layout.partials.head', [
-        'title' => $smartphone->name . ' | SmartTech',
-        'description' => \Illuminate\Support\Str::limit(formattedPrice($smartphone->current_price) . ' · ' . $smartphone->localized_description, 160),
-        'image' => $photo?->url,
-    ])
-    <link href="{{ asset('css/quantity-selector.css') }}" rel="stylesheet" type="text/css">
-    {{-- structured data for search results: price, availability and the breadcrumb trail --}}
-    @php
-        $structuredData = [
-            array_filter([
-                '@context' => 'https://schema.org',
-                '@type' => 'Product',
-                'name' => $smartphone->name,
-                'sku' => (string) $smartphone->id,
-                'description' => $smartphone->localized_description,
-                'image' => $smartphone->images->map->url->all(),
-                'brand' => $smartphone->brand ? ['@type' => 'Brand', 'name' => $smartphone->brand->name] : null,
-            'aggregateRating' => $smartphone->reviews->isEmpty() ? null : [
-                '@type' => 'AggregateRating',
-                'ratingValue' => round($smartphone->reviews->avg('rating'), 1),
-                'reviewCount' => $smartphone->reviews->count(),
-            ],
-                'offers' => [
-                    '@type' => 'Offer',
-                    'url' => route('details', $smartphone),
-                    'price' => number_format($smartphone->current_price, 2, '.', ''),
-                    'priceCurrency' => 'EUR',
-                    'availability' => 'https://schema.org/' . ($smartphone->quantity > 0 ? 'InStock' : 'OutOfStock'),
-                ],
-            ]),
-            [
-                '@context' => 'https://schema.org',
-                '@type' => 'BreadcrumbList',
-                'itemListElement' => [
-                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'SmartTech', 'item' => route('home')],
-                    ['@type' => 'ListItem', 'position' => 2, 'name' => __('Smartphones'), 'item' => route('smartphones')],
-                    ['@type' => 'ListItem', 'position' => 3, 'name' => $smartphone->name],
-                ],
-            ],
-        ];
-    @endphp
-    <script type="application/ld+json">@json($structuredData)</script>
-</head>
+@php
+    // link previews can't show SVG illustrations, so those phones get the default image
+    $photo = $smartphone->images->first(fn ($image) => !$image->isIllustration());
 
-<body class="bg-gray-50">
-    @include('layout.partials.header')
+    $structuredData = [
+        array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $smartphone->name,
+            'sku' => (string) $smartphone->id,
+            'description' => $smartphone->localized_description,
+            'image' => $smartphone->images->map->url->all(),
+            'brand' => $smartphone->brand ? ['@type' => 'Brand', 'name' => $smartphone->brand->name] : null,
+        'aggregateRating' => $smartphone->reviews->isEmpty() ? null : [
+            '@type' => 'AggregateRating',
+            'ratingValue' => round($smartphone->reviews->avg('rating'), 1),
+            'reviewCount' => $smartphone->reviews->count(),
+        ],
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => route('details', $smartphone),
+                'price' => number_format($smartphone->current_price, 2, '.', ''),
+                'priceCurrency' => 'EUR',
+                'availability' => 'https://schema.org/' . ($smartphone->quantity > 0 ? 'InStock' : 'OutOfStock'),
+            ],
+        ]),
+        [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'SmartTech', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => __('Smartphones'), 'item' => route('smartphones')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $smartphone->name],
+            ],
+        ],
+    ];
+@endphp
+<x-layouts.shop
+    :title="$smartphone->name . ' | SmartTech'"
+    :description="\Illuminate\Support\Str::limit(formattedPrice($smartphone->current_price) . ' · ' . $smartphone->localized_description, 160)"
+    :image="$photo?->url"
+    body-class="bg-gray-50"
+>
+    <x-slot:head>
+        <link href="{{ asset('css/quantity-selector.css') }}" rel="stylesheet" type="text/css">
+        {{-- structured data for search results: price, availability and the breadcrumb trail --}}
+        <script type="application/ld+json">@json($structuredData)</script>
+    </x-slot:head>
 
     <main class="min-h-screen py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -310,7 +305,7 @@
         </div>
     </main>
 
-    @include('layout.partials.footer')
-    <script src="{{ asset('js/details.js') }}?v={{ filemtime(public_path('js/details.js')) }}"></script>
-</body>
-</html>
+    <x-slot:scripts>
+        <script src="{{ asset('js/details.js') }}?v={{ filemtime(public_path('js/details.js')) }}"></script>
+    </x-slot:scripts>
+</x-layouts.shop>

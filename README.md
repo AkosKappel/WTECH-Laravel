@@ -453,6 +453,7 @@ database/
 └── seeders/                        # brands, colours, smartphones, images, admin user
 resources/lang/                     # de.json, sk.json + validation/auth messages per language
 resources/views/
+├── components/layouts/             # page skeletons: shop & admin, login pages
 ├── layout/
 │   ├── partials/                   # head, header, footer, pagination
 │   ├── products/                   # catalog & detail

@@ -1,12 +1,4 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => __('Delivery Address')])
-</head>
-
-<body class="font-sans bg-gray-50">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="__('Delivery Address')" body-class="font-sans bg-gray-50">
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="max-w-5xl mx-auto mb-16">
             @include('layout.order.partials.steps', ['current' => 1])
@@ -161,7 +153,4 @@
             </form>
         </div>
     </main>
-
-    @include('layout.partials.footer')
-</body>
-</html>
+</x-layouts.shop>

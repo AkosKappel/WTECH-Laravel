@@ -1,13 +1,5 @@
 @use('App\Facades\Cart')
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => __('Shopping Cart')])
-</head>
-
-<body class="font-sans bg-gray-50 min-h-screen flex flex-col">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="__('Shopping Cart')">
     <main class="flex-1 container mx-auto px-4 py-8 sm:px-6 lg:px-8">
         @if(count($errors) > 0)
             <div class="mb-6 rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">
@@ -234,8 +226,7 @@
         @endif
     </main>
 
-    @include('layout.partials.footer')
-
-    <script src="{{ asset('js/cart.js') }}?v={{ filemtime(public_path('js/cart.js')) }}"></script>
-</body>
-</html>
+    <x-slot:scripts>
+        <script src="{{ asset('js/cart.js') }}?v={{ filemtime(public_path('js/cart.js')) }}"></script>
+    </x-slot:scripts>
+</x-layouts.shop>

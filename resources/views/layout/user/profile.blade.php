@@ -1,12 +1,4 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => __('User Profile') . ' | SmartTech', 'robots' => 'noindex'])
-</head>
-
-<body class="font-sans bg-gray-50 flex flex-col min-h-screen">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="__('User Profile') . ' | SmartTech'" robots="noindex">
     @php
         $user = auth()->user();
         $locked = $user->isDemoAdmin();
@@ -98,7 +90,4 @@
             @endunless
         </form>
     </main>
-
-    @include('layout.partials.footer')
-</body>
-</html>
+</x-layouts.shop>

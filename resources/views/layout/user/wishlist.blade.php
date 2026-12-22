@@ -1,12 +1,4 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    @include('layout.partials.head', ['title' => __('Wishlist') . ' | SmartTech', 'robots' => 'noindex'])
-</head>
-
-<body class="font-sans bg-gray-50 flex flex-col min-h-screen">
-    @include('layout.partials.header')
-
+<x-layouts.shop :title="__('Wishlist') . ' | SmartTech'" robots="noindex">
     <main class="grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ __('Wishlist') }}</h1>
         <p class="mb-6 text-gray-600">
@@ -34,7 +26,4 @@
             </div>
         @endif
     </main>
-
-    @include('layout.partials.footer')
-</body>
-</html>
+</x-layouts.shop>
