@@ -202,7 +202,10 @@ class SmartphoneController extends Controller
             return redirect()->route('details', $smartphone, 301);
         }
 
-        return view('layout.products.details', ['smartphone' => $smartphone->load(['images', 'brand', 'reviews.user'])]);
+        return view('layout.products.details', [
+            'smartphone' => $smartphone->load(['images', 'brand', 'reviews.user']),
+            'similar' => $smartphone->similar(),
+        ]);
     }
 
     /**

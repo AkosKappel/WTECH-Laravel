@@ -295,6 +295,17 @@
                 </section>
             </div>
 
+            @if ($similar->isNotEmpty())
+                <section class="mt-12" aria-labelledby="similar-phones">
+                    <h2 id="similar-phones" class="text-xl font-semibold text-gray-900 mb-4">{{ __('Similar phones') }}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        @foreach ($similar as $phone)
+                            @include('layout.partials.product-card', ['smartphone' => $phone, 'level' => 3])
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
             @include('layout.products.partials.reviews')
         </div>
     </main>
