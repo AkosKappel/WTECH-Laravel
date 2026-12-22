@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Brand;
 use App\Models\Color;
 use App\Models\Image;
+use App\Models\Order;
 use App\Models\Smartphone;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -156,6 +157,25 @@ class AdminProductsTest extends TestCase
 
         $this->assertDatabaseMissing('smartphones', ['id' => $phone->id]);
         $this->assertFileDoesNotExist($path);
+    }
+
+    public function test_an_ordered_phone_is_kept_with_its_files()
+    {
+        [$phone, $image] = $this->createPhoneWithUpload();
+        $order = Order::create([
+            'total_price' => 499,
+            'user_id' => User::factory()->create()->id,
+            'delivery_method' => 'Courier Delivery',
+            'payment_method' => 'Credit Card',
+        ]);
+        $order->smartphones()->attach($phone, ['count' => 1, 'price' => 499]);
+
+        $this->from('/admin')->followingRedirects()->delete(route('smartphones.delete', $phone))
+            ->assertOk()
+            ->assertSee('Admin Test Phone has been ordered');
+
+        $this->assertModelExists($phone);
+        $this->assertFileExists(public_path(ltrim($image->source, '/')));
     }
 
     public function test_uploads_are_scaled_down_and_get_a_webp_thumbnail()

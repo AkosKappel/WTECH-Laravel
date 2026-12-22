@@ -24,6 +24,7 @@
     ":count unread notification|:count unread notifications": "{1} :count neprečítané upozornenie|[2,4] :count neprečítané upozornenia|[0,*] :count neprečítaných upozornení",
     ":count visitor|:count visitors": "{1} :count návštevník|[2,4] :count návštevníci|[5,*] :count návštevníkov",
     ":count× per customer": ":count× na zákazníka",
+    ":name has been ordered, so it can't be deleted. Set its stock to 0 to stop selling it.": ":name už bol objednaný, preto sa nedá vymazať. Ak ho nechcete predávať, nastavte stav skladu na 0.",
     ":name is back in stock for :price.": ":name je opäť na sklade za :price.",
     ":name is on your wishlist.": ":name je vo vašom zozname želaní.",
     ":name now costs :price instead of :old_price.": ":name teraz stojí :price namiesto :old_price.",

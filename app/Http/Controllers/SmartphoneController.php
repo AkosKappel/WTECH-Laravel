@@ -278,10 +278,17 @@ class SmartphoneController extends Controller
      */
     public function destroy(Request $request, Smartphone $smartphone)
     {
-        foreach ($smartphone->images()->get() as $image) {
+        // past orders keep pointing at their phones
+        if ($smartphone->orders()->exists()) {
+            return back()->withErrors(['delete' => __(':name has been ordered, so it can\'t be deleted. Set its stock to 0 to stop selling it.', ['name' => $smartphone->name])]);
+        }
+
+        // the files go last, so a phone that could not be deleted keeps its photos
+        $images = $smartphone->images()->get();
+        $smartphone->delete();
+        foreach ($images as $image) {
             $image->deleteFile();
         }
-        $smartphone->delete();
 
         return back()->with('success_message', __('Product :name was successfully deleted!', ['name' => $smartphone->name]));
     }

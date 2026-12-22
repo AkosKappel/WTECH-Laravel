@@ -27,6 +27,8 @@
                 </div>
             </div>
 
+            @error('delete')<p class="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
+
             {{-- Search and sort --}}
             {{-- typing searches after a short pause; Enter or the button search at once --}}
             <form method="GET" action="{{ route('admin') }}" class="flex flex-col sm:flex-row gap-3" data-admin-search>

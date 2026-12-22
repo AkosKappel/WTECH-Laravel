@@ -24,6 +24,7 @@
     ":count unread notification|:count unread notifications": ":count ungelesene Benachrichtigung|:count ungelesene Benachrichtigungen",
     ":count visitor|:count visitors": ":count Besucher|:count Besucher",
     ":count× per customer": ":count× pro Kunde",
+    ":name has been ordered, so it can't be deleted. Set its stock to 0 to stop selling it.": ":name wurde bereits bestellt und kann nicht gelöscht werden. Setzen Sie den Bestand auf 0, um den Verkauf zu beenden.",
     ":name is back in stock for :price.": ":name ist wieder auf Lager, für :price.",
     ":name is on your wishlist.": ":name steht auf Ihrer Wunschliste.",
     ":name now costs :price instead of :old_price.": ":name kostet jetzt :price statt :old_price.",
