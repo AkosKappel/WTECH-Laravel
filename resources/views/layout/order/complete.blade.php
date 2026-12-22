@@ -10,7 +10,7 @@
                     </svg>
                 </div>
                 <h1 class="mt-6 text-3xl font-bold text-gray-900">
-                    {{ __('Thank you for your order') }}@if ($order->user->first_name), {{ $order->user->first_name }}@endif!
+                    {{ __('Thank you for your order') }}@if ($order->contact->first_name), {{ $order->contact->first_name }}@endif!
                 </h1>
                 <p class="mt-2 text-gray-600">
                     {{ __('Order number') }}

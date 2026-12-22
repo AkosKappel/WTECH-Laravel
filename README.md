@@ -279,6 +279,14 @@ erDiagram
         string discount_code "nullable"
         string delivery_method
         string payment_method
+        string first_name "customer details at the time of the order"
+        string last_name
+        string phone_number
+        string email
+        string street
+        string descriptive_number
+        string city
+        string country
     }
     ORDER_SMARTPHONE {
         bigint id PK
@@ -418,8 +426,8 @@ Authentication is built on Laravel Breeze, with the views redesigned to match th
 ### Checkout
 The three checkout steps (address, delivery, payment) each validate their input. For a logged-in user, the details are saved to their profile; for a guest, to the session. The final step, in one pass:
 
-1. finds or creates the customer,
-2. creates the `Order`,
+1. creates a customer record for a guest,
+2. creates the `Order` with a copy of the name, address and e-mail, so later profile changes leave it alone,
 3. attaches the ordered phones through the `order_smartphone` pivot table with their quantities,
 4. reduces stock,
 5. empties the cart.

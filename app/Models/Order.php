@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Address;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,8 @@ class Order extends Model
         'delivery_method',
         'payment_method',
         'user_id',
+        ...Address::FIELDS,
+        'email',
     ];
 
     /** Delivery methods and their descriptions, in the order the checkout shows them. */
@@ -149,6 +152,15 @@ class Order extends Model
     public function getNumberAttribute()
     {
         return 'ST-'.str_pad($this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Where the customer's name, address and e-mail for this order are: on the order itself, or on
+     * the customer's record for orders placed before they were stored with it.
+     */
+    public function getContactAttribute(): self|User
+    {
+        return $this->email !== null ? $this : $this->user;
     }
 
     public function user()

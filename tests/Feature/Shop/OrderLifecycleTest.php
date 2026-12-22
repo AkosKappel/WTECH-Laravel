@@ -153,6 +153,25 @@ class OrderLifecycleTest extends TestCase
         $this->assertSame(3, $this->stock($shipped));
     }
 
+    public function test_orders_keep_the_details_they_were_placed_with()
+    {
+        $customer = User::factory()->create(['first_name' => 'Jana', 'last_name' => 'Nováková', 'street' => 'Hlavná', 'descriptive_number' => '12']);
+        $this->actingAs($customer);
+        $this->post('/cart', ['id' => Smartphone::factory()->create()->id, 'quantity' => 1]);
+        $this->get('/cart');
+        $this->post('/delivery', ['transport' => 'Courier Delivery']);
+        $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('order.complete'));
+        // placed before the details were stored with the order
+        $old = $this->order(['user_id' => $customer->id]);
+
+        $customer->update(['street' => 'Nová', 'first_name' => 'Eva']);
+
+        foreach (['orders.show', 'orders.invoice'] as $route) {
+            $this->get(route($route, $customer->orders()->oldest('id')->first()))->assertSee('Jana Nováková')->assertSee('Hlavná 12')->assertDontSee('Nová 12');
+            $this->get(route($route, $old))->assertSee('Eva Nováková')->assertSee('Nová 12');
+        }
+    }
+
     public function test_the_invoice_is_only_for_the_customer_admins_and_the_guest_who_just_ordered()
     {
         $order = $this->order(['subtotal' => 220, 'discount' => 20, 'discount_code' => 'DEMO20']);

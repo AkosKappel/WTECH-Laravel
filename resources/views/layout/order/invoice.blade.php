@@ -33,10 +33,10 @@
             <section>
                 <h2 class="font-semibold text-gray-500">{{ __('Customer') }}</h2>
                 <address class="mt-2 not-italic leading-relaxed">
-                    {{ $order->user->first_name }} {{ $order->user->last_name }}<br>
-                    {{ $order->user->street }} {{ $order->user->descriptive_number }}<br>
-                    {{ $order->user->city }}, {{ $order->user->country }}<br>
-                    {{ $order->user->email }}
+                    {{ $order->contact->first_name }} {{ $order->contact->last_name }}<br>
+                    {{ $order->contact->street }} {{ $order->contact->descriptive_number }}<br>
+                    {{ $order->contact->city }}, {{ $order->contact->country }}<br>
+                    {{ $order->contact->email }}
                 </address>
             </section>
             <section>

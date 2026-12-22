@@ -46,6 +46,7 @@ class PlaceOrder
                 'delivery_method' => $delivery,
                 'payment_method' => $payment,
                 'user_id' => $customer->id,
+                ...$customer->only([...Address::FIELDS, 'email']),
             ]);
 
             foreach ($counts as $id => $count) {

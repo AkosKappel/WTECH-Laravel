@@ -48,16 +48,16 @@
         <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">{{ __('Delivery') }}</h2>
         <p class="font-medium text-gray-900">{{ __($order->delivery_method) }}</p>
         <address class="mt-2 not-italic text-sm text-gray-600 leading-relaxed">
-            {{ $order->user->first_name }} {{ $order->user->last_name }}<br>
-            {{ $order->user->street }} {{ $order->user->descriptive_number }}<br>
-            {{ $order->user->city }}, {{ $order->user->country }}<br>
-            {{ $order->user->phone_number }}
+            {{ $order->contact->first_name }} {{ $order->contact->last_name }}<br>
+            {{ $order->contact->street }} {{ $order->contact->descriptive_number }}<br>
+            {{ $order->contact->city }}, {{ $order->contact->country }}<br>
+            {{ $order->contact->phone_number }}
         </address>
     </section>
     <section class="bg-white shadow-xs rounded-lg p-6">
         <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">{{ __('Payment') }}</h2>
         <p class="font-medium text-gray-900">{{ __($order->payment_method) }}</p>
         <p class="mt-2 text-sm text-gray-600">{{ __('Not charged – demo order.') }}</p>
-        <p class="mt-4 text-sm text-gray-600">{{ __('Confirmation for') }} <span class="font-medium text-gray-900">{{ $order->user->email }}</span></p>
+        <p class="mt-4 text-sm text-gray-600">{{ __('Confirmation for') }} <span class="font-medium text-gray-900">{{ $order->contact->email }}</span></p>
     </section>
 </div>
