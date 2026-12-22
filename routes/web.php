@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DiscountCodeController;
 use App\Http\Controllers\Admin\MaintenanceController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Auth\PasswordChangeController;
@@ -76,8 +77,8 @@ Route::middleware(['auth', 'can:adminZone'])->group(function () {
 
 // Admin: orders and diagnostics, for the real admin only (demo admins never see customer data)
 Route::middleware(['auth', 'can:isAdmin'])->group(function () {
-    Route::get('/admin/orders', [OrderController::class, 'adminIndex'])->name('admin.orders');
-    Route::patch('/admin/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('admin.orders.status')->whereNumber('order');
+    Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders');
+    Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.status')->whereNumber('order');
     Route::get('/admin/error-test', [ShopController::class, 'errorTest'])->name('admin.error-test');
     Route::get('/admin/stats', [StatsController::class, 'index'])->name('admin.stats');
     Route::get('/admin/translations', [TranslationController::class, 'index'])->name('admin.translations');

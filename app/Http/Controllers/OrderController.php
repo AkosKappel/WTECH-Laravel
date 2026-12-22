@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\OutOfStockException;
 use App\Facades\Cart;
-use App\Models\DiscountCode;
 use App\Models\Order;
-use App\Models\Smartphone;
-use App\Models\User;
-use App\Notifications\OrderStatusChanged;
 use App\Support\Address;
+use App\Support\PlaceOrder;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -17,15 +15,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    const DELIVERY_METHODS = ['Courier Delivery', 'Personal Pickup', 'Post Office Delivery', 'Parcel Locker'];
-
-    const PAYMENT_METHODS = ['Cash on Delivery', 'Bank Transfer', 'Credit Card', 'Apple Pay', 'Google Pay'];
-
     /**
      * Display a listing of the resource.
      *
@@ -94,7 +87,7 @@ class OrderController extends Controller
      */
     public function deliveryStore(Request $request)
     {
-        $request->validate(['transport' => ['required', Rule::in(self::DELIVERY_METHODS)]]);
+        $request->validate(['transport' => ['required', Rule::in(array_keys(Order::DELIVERY_METHODS))]]);
         $request->session()->put('delivery', $request->transport);
 
         return redirect()->route('payment');
@@ -105,9 +98,9 @@ class OrderController extends Controller
      *
      * @return Application|RedirectResponse|Response|Redirector
      */
-    public function paymentStore(Request $request)
+    public function paymentStore(Request $request, PlaceOrder $placeOrder)
     {
-        $request->validate(['payment' => ['required', Rule::in(self::PAYMENT_METHODS)]]);
+        $request->validate(['payment' => ['required', Rule::in(array_keys(Order::PAYMENT_METHODS))]]);
 
         // the earlier checkout steps must be completed first
         if (Cart::count() == 0) {
@@ -120,82 +113,15 @@ class OrderController extends Controller
             return redirect()->route('delivery');
         }
 
-        // quantities per product, since the same phone can be in the cart more than once
-        $counts = [];
-        foreach (Cart::content() as $cartSmartphone) {
-            $id = intval($cartSmartphone->id);
-            $counts[$id] = ($counts[$id] ?? 0) + intval($cartSmartphone->qty);
-        }
-
-        $stockError = null;
-        $order = DB::transaction(function () use ($request, $counts, &$stockError) {
-            // lock the rows so two orders can't sell the same last piece
-            $smartphones = Smartphone::whereIn('id', array_keys($counts))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-
-            $total = 0;
-            foreach ($counts as $id => $count) {
-                $smartphone = $smartphones->get($id);
-                if (is_null($smartphone)) {
-                    $stockError = __('A product in your cart is no longer available. Please remove it.');
-
-                    return null;
-                }
-                if ($smartphone->quantity < $count) {
-                    $stockError = __('Only :count × :name left in stock. Please update your cart.', ['count' => (int) $smartphone->quantity, 'name' => $smartphone->name]);
-
-                    return null;
-                }
-                $total += $smartphone->current_price * $count;
-            }
-
-            // the discount code is checked again here, against the prices just locked
-            $code = Cart::discountCode();
-            if ($code) {
-                $code = DiscountCode::whereKey($code->id)->lockForUpdate()->first();
-            }
-            $discount = 0;
-            if ($code && $code->problem($total, Auth::user()) === null) {
-                $discount = $code->discountFor($total);
-                $code->increment('used_count');
-            } else {
-                $code = null;
-            }
-
-            if (Auth::check()) {
-                $user = Auth::user();
-            } else {
-                $details = $request->session()->only([...Address::FIELDS, 'email']);
-                // an earlier guest order with this e-mail gets the new details, so a later
-                // account created from it never exposes the previous customer's address
-                $user = User::whereNull('password')->firstWhere('email', $details['email']);
-                if (is_null($user)) {
-                    $user = User::create($details);
-                } else {
-                    $user->update($details);
-                }
-            }
-
-            $order = Order::create([
-                'subtotal' => round($total, 2),
-                'discount' => $discount,
-                'discount_code' => $code?->code,
-                'total_price' => round($total - $discount, 2),
-                'delivery_method' => $request->session()->get('delivery'),
-                'payment_method' => $request->payment,
-                'user_id' => $user->id,
-            ]);
-
-            foreach ($counts as $id => $count) {
-                $smartphone = $smartphones->get($id);
-                $order->smartphones()->attach($smartphone->id, ['count' => $count, 'price' => $smartphone->current_price]);
-                $smartphone->decrement('quantity', $count);
-            }
-
-            return $order;
-        });
-
-        if (! is_null($stockError)) {
-            return redirect()->route('cart')->withErrors(['cart' => $stockError]);
+        try {
+            $order = $placeOrder(
+                $request->user(),
+                $request->session()->only([...Address::FIELDS, 'email']),
+                $request->session()->get('delivery'),
+                $request->payment,
+            );
+        } catch (OutOfStockException $e) {
+            return redirect()->route('cart')->withErrors(['cart' => $e->getMessage()]);
         }
 
         Cart::destroy();
@@ -275,49 +201,5 @@ class OrderController extends Controller
         abort_unless($allowed && $order->status !== Order::CANCELLED, 404);
 
         return view('layout.order.invoice', ['order' => $order->load(['smartphones', 'user'])]);
-    }
-
-    /**
-     * Change an order's status (admins only) and tell the customer.
-     */
-    public function updateStatus(Request $request, Order $order)
-    {
-        $request->validate(['status' => ['required', Rule::in(Order::STATUSES)]]);
-        if (! $order->changeStatus($request->status)) {
-            return back()->withErrors(['status' => __('Order :number can\'t change from ":from" to ":to".', [
-                'number' => $order->number,
-                'from' => Order::statusLabel($order->status),
-                'to' => Order::statusLabel($request->status),
-            ])]);
-        }
-        $order->user->notify(new OrderStatusChanged($order));
-
-        return back()->with('success_message', __('Order :number is now ":status".', ['number' => $order->number, 'status' => Order::statusLabel($order->status)]));
-    }
-
-    /**
-     * All orders for admins, with a few shop figures on top.
-     */
-    public function adminIndex()
-    {
-        $stats = [
-            'orders' => Order::count(),
-            'revenue' => (float) Order::notCancelled()->sum('total_price'),
-            'customers' => Order::distinct('user_id')->count('user_id'),
-        ];
-        $topProducts = Smartphone::query()
-            ->withSum(['orders as units_sold' => fn ($orders) => $orders->notCancelled()], 'order_smartphone.count')
-            ->whereHas('orders', fn ($orders) => $orders->notCancelled())
-            ->orderByDesc('units_sold')
-            ->take(5)
-            ->get();
-        $lowStock = Smartphone::query()->where('quantity', '<=', 3)->orderBy('quantity')->orderBy('name')->take(5)->get();
-
-        return view('layout.admin.orders', [
-            'orders' => Order::with('user')->withCount('smartphones')->latest()->paginate(15),
-            'stats' => $stats,
-            'topProducts' => $topProducts,
-            'lowStock' => $lowStock,
-        ]);
     }
 }

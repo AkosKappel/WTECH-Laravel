@@ -21,6 +21,23 @@ class Order extends Model
         'user_id',
     ];
 
+    /** Delivery methods and their descriptions, in the order the checkout shows them. */
+    const DELIVERY_METHODS = [
+        'Courier Delivery' => 'Delivery within 1-2 business days',
+        'Personal Pickup' => 'Available immediately at our store',
+        'Post Office Delivery' => 'Delivery to your local post office',
+        'Parcel Locker' => 'Pick up at your convenient location',
+    ];
+
+    /** Payment methods; the ones without a description show their logo. */
+    const PAYMENT_METHODS = [
+        'Cash on Delivery' => 'Pay when you receive your order',
+        'Bank Transfer' => 'Pay directly from your bank account',
+        'Credit Card' => null,
+        'Apple Pay' => null,
+        'Google Pay' => null,
+    ];
+
     const CANCELLED = 'cancelled';
 
     /** Statuses in the order they happen; an order can be cancelled until it is delivered. */

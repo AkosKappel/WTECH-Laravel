@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Order;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -16,8 +17,6 @@ class TranslationKeys
      */
     const DYNAMIC = [
         'red', 'green', 'blue', 'yellow', 'purple', 'pink', 'white', 'gray', 'black',
-        'Courier Delivery', 'Personal Pickup', 'Post Office Delivery', 'Parcel Locker',
-        'Cash on Delivery', 'Bank Transfer', 'Credit Card', 'Apple Pay', 'Google Pay',
         'Free Shipping', 'Enjoy free delivery on all orders', 'Best Price Guarantee',
         "We match any competitor's price", '2-Year Premium Warranty', 'Extended protection for your device',
         // order statuses (Order::statusLabel) and devices (visitor statistics)
@@ -25,11 +24,13 @@ class TranslationKeys
     ];
 
     /**
-     * All dynamic strings, including the countries of App\Support\Address.
+     * All dynamic strings, including the countries of App\Support\Address and the checkout's options.
      */
     public static function dynamic()
     {
-        return array_merge(self::DYNAMIC, Address::COUNTRIES);
+        $options = Order::DELIVERY_METHODS + Order::PAYMENT_METHODS;
+
+        return array_merge(self::DYNAMIC, Address::COUNTRIES, array_keys($options), array_values(array_filter($options)));
     }
 
     /**
