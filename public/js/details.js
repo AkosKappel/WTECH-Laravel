@@ -2,19 +2,20 @@
 // same format as formattedPrice() in app/toolkit.php
 const priceFormat = new Intl.NumberFormat(document.documentElement.lang, { style: 'currency', currency: 'EUR' });
 
-function showTotal(quantity) {
-    totalPrice.innerText = priceFormat.format(quantity * Number(productPrice.dataset.price));
-    quantityField.value = quantity;
+function showTotal() {
+    totalPrice.innerText = priceFormat.format(quantityField.value * Number(productPrice.dataset.price));
 }
 
 function decrement(e) {
     const quantity = Number(quantityField.value);
-    showTotal(quantity > quantityField.min ? quantity - 1 : quantity);
+    quantityField.value = quantity > quantityField.min ? quantity - 1 : quantity;
+    showTotal();
 }
 
 function increment(e) {
     const quantity = Number(quantityField.value);
-    showTotal(quantity < quantityField.max ? quantity + 1 : quantity);
+    quantityField.value = quantity < quantityField.max ? quantity + 1 : quantity;
+    showTotal();
 }
 
 
@@ -33,6 +34,9 @@ decrementButtons.forEach(btn => {
 incrementButtons.forEach(btn => {
     btn.addEventListener('click', increment);
 });
+
+// typed quantities; there is no field when the phone is out of stock
+quantityField?.addEventListener('input', showTotal);
 
 
 
