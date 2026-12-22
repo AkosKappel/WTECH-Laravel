@@ -26,6 +26,9 @@ class Image extends Model
 
     const THUMB_WIDTH = 480;
 
+    /** Largest accepted upload: decoding takes up to 7 MB per megapixel, within memory_limit (docker/php.ini). */
+    const MAX_PIXELS = 30_000_000;
+
     protected $fillable = ['name', 'source', 'smartphone_id'];
 
     public function smartphone()
@@ -45,8 +48,9 @@ class Image extends Model
 
         $name = 'smartphone-'.$smartphone->id.'-'.Str::lower(Str::random(12)).'.'.$file->extension();
         // re-encoding drops anything that isn't image data; quality 90 as with Intervention Image 2
-        ImageManager::usingDriver(GdDriver::class)->decodePath($file->getRealPath())->scaleDown(self::MAX_SIZE, self::MAX_SIZE)
-            ->save($directory.'/'.$name, quality: 90);
+        // photos are turned upright after scaling, as turning the full-size picture needs twice the memory
+        ImageManager::usingDriver(GdDriver::class, autoOrientation: false)->decodePath($file->getRealPath())
+            ->scaleDown(self::MAX_SIZE, self::MAX_SIZE)->orient()->save($directory.'/'.$name, quality: 90);
 
         $image = static::create([
             'name' => $smartphone->name,

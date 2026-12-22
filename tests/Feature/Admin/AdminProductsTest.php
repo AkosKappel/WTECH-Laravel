@@ -84,6 +84,24 @@ class AdminProductsTest extends TestCase
         $this->assertEquals(0, Smartphone::count());
     }
 
+    public function test_values_the_server_cannot_handle_are_rejected()
+    {
+        // a PNG header claiming 20000 x 20000 pixels in a few bytes
+        $header = 'IHDR'.pack('NNCCCCC', 20000, 20000, 8, 2, 0, 0, 0);
+        $png = "\x89PNG\r\n\x1a\n".pack('N', 13).$header.pack('N', crc32($header));
+
+        $this->actingAs($this->admin())
+            ->post('/smartphones/add', $this->product([
+                'ram' => 9999999999,
+                'os_version' => 9999999999,
+                'display_size' => '1e400',
+                'images' => [UploadedFile::fake()->createWithContent('huge.png', $png)],
+            ]))
+            ->assertSessionHasErrors(['ram', 'os_version', 'display_size', 'images.0' => 'The image has invalid image dimensions.']);
+
+        $this->assertEquals(0, Smartphone::count());
+    }
+
     public function test_admin_can_update_a_phone()
     {
         $phone = Smartphone::factory()->create();

@@ -309,19 +309,26 @@ class SmartphoneController extends Controller
             'description' => 'nullable|string',
             'description_de' => 'nullable|string',
             'description_sk' => 'nullable|string',
-            'ram' => 'nullable|integer|min:0',
+            // in MB
+            'ram' => 'nullable|integer|min:0|max:1048576',
             'operating_system' => 'nullable|string|max:255',
-            'os_version' => 'nullable|integer|min:0',
-            'display_size' => 'nullable|numeric|min:0',
+            'os_version' => 'nullable|integer|min:0|max:10000',
+            'display_size' => 'nullable|numeric|min:0|max:1000',
             'resolution' => 'nullable|string|max:255',
-            'height' => 'nullable|numeric|min:0',
-            'width' => 'nullable|numeric|min:0',
-            'thickness' => 'nullable|numeric|min:0',
+            'height' => 'nullable|numeric|min:0|max:10000',
+            'width' => 'nullable|numeric|min:0|max:10000',
+            'thickness' => 'nullable|numeric|min:0|max:10000',
             'color' => 'nullable|exists:colors,name_en',
             'brand' => 'nullable|exists:brands,name',
             // only real images, so nothing executable ends up in public/uploads
             'images' => $demo ? 'nullable|array|max:3' : 'nullable|array',
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:'.($demo ? 2048 : 10240),
+            'images.*' => ['bail', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.($demo ? 2048 : 10240),
+                function ($attribute, $file, $fail) {
+                    [$width, $height] = $file->dimensions() ?? [0, 0];
+                    if ($width * $height > Image::MAX_PIXELS) {
+                        $fail('validation.dimensions')->translate();
+                    }
+                }],
             'remove_images' => 'nullable|array',
             'remove_images.*' => 'integer',
         ];
