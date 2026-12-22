@@ -81,6 +81,24 @@ class DiscountTest extends TestCase
         $this->from('/cart')->post('/cart/code', ['code' => 'SAVE50'])->assertSessionHasErrors('code');
     }
 
+    public function test_dates_entered_in_the_shops_time_zone_are_stored_in_utc()
+    {
+        config(['demo.reset.timezone' => 'Europe/Bratislava']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $phone = Smartphone::factory()->create(['price' => 100]);
+
+        $this->actingAs($admin)->put(route('smartphones.update', $phone), [
+            'name' => $phone->name, 'price' => 100, 'quantity' => 5, 'sale_price' => 80, 'sale_ends_at' => '2030-07-01T18:00',
+        ])->assertSessionHasNoErrors();
+        $this->post('/admin/codes', ['code' => 'SUMMER', 'type' => 'percent', 'value' => 15, 'expires_at' => '2030-07-01T18:00', 'active' => '1']);
+
+        $this->assertSame('2030-07-01 16:00:00', $phone->fresh()->sale_ends_at->toDateTimeString());
+        $this->assertSame('2030-07-01 16:00:00', DiscountCode::first()->expires_at->toDateTimeString());
+        // the form shows what was entered, so saving again changes nothing
+        $this->get(route('smartphones.edit', $phone))->assertSee('2030-07-01T18:00');
+        $this->get(route('admin.codes.edit', DiscountCode::first()))->assertSee('2030-07-01T18:00');
+    }
+
     public function test_admins_manage_codes_and_sale_prices_must_be_lower()
     {
         $admin = User::factory()->create(['role' => 'admin']);

@@ -59,7 +59,7 @@ class DiscountCodeController extends Controller
 
         return array_merge($data, [
             'min_order' => $data['min_order'] ?? 0,
-            'expires_at' => filled($data['expires_at'] ?? null) ? Carbon::parse($data['expires_at'], config('demo.reset.timezone')) : null,
+            'expires_at' => filled($data['expires_at'] ?? null) ? Carbon::parse($data['expires_at'], config('demo.reset.timezone'))->utc() : null,
             'active' => $request->boolean('active'),
         ]);
     }

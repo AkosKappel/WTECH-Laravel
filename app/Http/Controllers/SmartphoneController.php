@@ -275,11 +275,11 @@ class SmartphoneController extends Controller
     }
 
     /**
-     * Sale price and dates from the form; the dates are entered in the shop's time zone.
+     * Sale price and dates from the form; the dates are entered in the shop's time zone and stored in UTC.
      */
     private function saleFields(Request $request)
     {
-        $date = fn ($value) => filled($value) ? Carbon::parse($value, config('demo.reset.timezone')) : null;
+        $date = fn ($value) => filled($value) ? Carbon::parse($value, config('demo.reset.timezone'))->utc() : null;
 
         return [
             'sale_price' => filled($request->sale_price) ? $request->sale_price : null,
