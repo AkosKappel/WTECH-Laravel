@@ -13,8 +13,8 @@
 
 return [
     'reset' => 'Heslo bolo zmenené!',
-    'sent' => 'Pripomienka k zmene hesla bola odoslaná!',
+    'sent' => 'Odkaz na obnovenie hesla sme vám poslali e-mailom.',
     'throttled' => 'Pred ďalším pokusom chvíľu počkajte.',
-    'token' => 'Klúč pre obnovu hesla je neplatný.',
+    'token' => 'Odkaz na obnovenie hesla je neplatný alebo jeho platnosť vypršala.',
     'user' => 'Nepodarilo sa nájsť používateľa s touto e-mailovou adresou.',
 ];

@@ -13,8 +13,8 @@
 
 return [
     'reset' => 'Das Passwort wurde zurückgesetzt!',
-    'sent' => 'Passworterinnerung wurde gesendet!',
+    'sent' => 'Wir haben Ihnen einen Link zum Zurücksetzen des Passworts gesendet.',
     'throttled' => 'Bitte warten Sie, bevor Sie es erneut versuchen.',
-    'token' => 'Der Passwort-Wiederherstellungs-Schlüssel ist ungültig oder abgelaufen.',
+    'token' => 'Der Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen.',
     'user' => 'Es konnte leider kein Nutzer mit dieser E-Mail-Adresse gefunden werden.',
 ];

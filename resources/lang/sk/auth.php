@@ -13,6 +13,6 @@
 
 return [
     'failed' => 'Prihlasovacie údaje nie sú správne.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Prekročený limit pokusov. Skúste znovu o :seconds sekúnd.',
+    'password' => 'Zadané heslo nie je správne.',
+    'throttle' => 'Príliš veľa pokusov o prihlásenie. Skúste to znova o :seconds s.',
 ];

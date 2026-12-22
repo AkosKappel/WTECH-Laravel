@@ -12,7 +12,7 @@
 */
 
 return [
-    'failed' => 'Diese Kombination aus Zugangsdaten wurde nicht in unserer Datenbank gefunden.',
+    'failed' => 'Diese Zugangsdaten sind nicht korrekt.',
     'password' => 'Das eingegebene Passwort ist nicht korrekt.',
-    'throttle' => 'Zu viele Loginversuche. Versuchen Sie es bitte in :seconds Sekunden nochmal.',
+    'throttle' => 'Zu viele Anmeldeversuche. Bitte versuchen Sie es in :seconds s erneut.',
 ];
