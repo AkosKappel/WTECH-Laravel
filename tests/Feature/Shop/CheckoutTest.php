@@ -9,6 +9,7 @@ use App\Models\Smartphone;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase
@@ -126,6 +127,20 @@ class CheckoutTest extends TestCase
         $this->get('/cart')->assertSee('This code has expired.')->assertSee('€100.00');
         $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('order.complete'));
         $this->assertEqualsWithDelta(100, Order::sole()->total_price, 0.001);
+    }
+
+    public function test_a_form_sent_twice_orders_once()
+    {
+        $this->assertSame(10, Route::getRoutes()->getByName('payment.store')->locksFor());
+        $phone = Smartphone::factory()->create(['quantity' => 5]);
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 2]);
+        $this->checkoutUpToPayment();
+
+        $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('order.complete'));
+        $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('order.complete'));
+
+        $this->assertSame(1, Order::count());
+        $this->assertEquals(3, $phone->fresh()->quantity);
     }
 
     public function test_unknown_delivery_method_is_rejected()

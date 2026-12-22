@@ -105,6 +105,11 @@ class OrderController extends Controller
 
         // the earlier checkout steps must be completed first
         if (Cart::count() == 0) {
+            // the form was sent twice: the browser shows the answer to the second one
+            if ($request->session()->has('lastOrderId')) {
+                return redirect()->route('order.complete');
+            }
+
             return redirect()->route('cart')->withErrors(['cart' => __('Your cart is empty.')]);
         }
         if (! Auth::check() && ! $request->session()->has('email')) {

@@ -124,7 +124,8 @@ Route::put('/address', [OrderController::class, 'addressStore'])->middleware('th
 Route::get('/delivery', [OrderController::class, 'deliveryIndex'])->name('delivery');
 Route::post('/delivery', [OrderController::class, 'deliveryStore'])->middleware('throttle:shop')->name('delivery.store');
 Route::get('/payment', [OrderController::class, 'paymentIndex'])->name('payment');
-Route::post('/payment', [OrderController::class, 'paymentStore'])->middleware('throttle:shop')->name('payment.store');
+// one at a time per session, so a double click can't order the same cart twice
+Route::post('/payment', [OrderController::class, 'paymentStore'])->middleware('throttle:shop')->name('payment.store')->block(10, 10);
 Route::get('/order/complete', [OrderController::class, 'complete'])->name('order.complete');
 
 // Unknown URLs: the shop's 404 page, with the session, so it's translated and knows the visitor
