@@ -1,8 +1,7 @@
-{{-- noindex: search results and filter combinations are endless near-duplicates; plain pages stay indexed --}}
 <x-layouts.shop
     :title="$filters->pageTitle()"
     :canonical="$filters->url([], true)"
-    :robots="$filters->hasActiveFilters() || $filters->sort ? 'noindex,follow' : null"
+    :robots="$filters->isIndexable() ? null : 'noindex,follow'"
     body-class="bg-gray-50"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -168,6 +168,65 @@ class CatalogTest extends TestCase
             ->assertSee('<link rel="canonical" href="'.route('smartphones').'?q=nebula" />', false);
     }
 
+    public function test_a_single_brand_has_its_own_page()
+    {
+        $wanted = Smartphone::factory()->create(['name' => 'Alpha Wanted']);
+        $other = Smartphone::factory()->create(['name' => 'Beta Other']);
+        [$slug, $otherSlug] = [Str::slug($wanted->brand->name), Str::slug($other->brand->name)];
+
+        $this->get("/smartphones/brand/$slug")
+            ->assertOk()
+            ->assertSee('Alpha Wanted')
+            ->assertDontSee('Beta Other')
+            ->assertSee($wanted->brand->name.' smartphones')
+            ->assertSee('<link rel="canonical" href="'.route('smartphones.brand', $slug).'" />', false)
+            ->assertDontSee('name="robots"', false);
+
+        // other filters stay in the query string, and such pages are not indexed
+        $this->get("/smartphones/brand/$slug?stock=in")->assertOk()->assertSee('noindex,follow');
+    }
+
+    public function test_brand_urls_have_one_spelling()
+    {
+        [$first, $second] = Smartphone::factory()->count(2)->create()->map(fn ($phone) => Str::slug($phone->brand->name))->sort()->values()->all();
+
+        $this->get("/smartphones?brand=$first&stock=in")->assertRedirect("/smartphones/brand/$first?stock=in");
+        $this->get('/smartphones?brand[]='.$first)->assertRedirect("/smartphones/brand/$first");
+        $this->get('/smartphones/brand/'.Str::upper($first))->assertRedirect("/smartphones/brand/$first");
+        $this->get("/smartphones/brand/$first?brand=$second")->assertRedirect("/smartphones?brand=$first,$second");
+        $this->get("/smartphones?brand=$first,$second")->assertOk();
+        $this->get("/de/smartphones?brand=$first")->assertRedirect("/de/smartphones/brand/$first");
+        $this->get('/smartphones/brand/no-such-brand')->assertNotFound();
+    }
+
+    public function test_price_ranges_count_phones_and_toggle()
+    {
+        Smartphone::factory()->count(2)->create(['price' => 150]);
+        Smartphone::factory()->create(['price' => 500]);
+
+        $bands = fn ($query) => collect($this->get('/smartphones'.$query)->assertOk()->viewData('priceBands'))->keyBy('value');
+
+        $this->assertSame([2, 0, 1, 0, 0], $bands('')->pluck('count')->all());
+        $this->assertSame(url('/smartphones?price=400-700'), $bands('')['400-700']['url']);
+        // the counts ignore the current range, and choosing it again removes it
+        $this->assertSame([2, 0, 1, 0, 0], $bands('?price=400-700')->pluck('count')->all());
+        $this->assertTrue($bands('?price=400-700')['400-700']['selected']);
+        $this->assertSame(url('/smartphones'), $bands('?price=400-700')['400-700']['url']);
+    }
+
+    public function test_recommended_sort_prefers_stock_then_sales_then_reviews()
+    {
+        [$soldOut, $plain, $reviewed, $sold] = Smartphone::factory()->count(4)
+            ->sequence(['quantity' => 0], ['quantity' => 5], ['quantity' => 5], ['quantity' => 5])->create();
+        $this->order([$soldOut->id => 9, $sold->id => 1]);
+        $reviewed->reviews()->create(['user_id' => User::factory()->create()->id, 'rating' => 5, 'body' => 'Great']);
+
+        $this->assertSame(
+            [$sold->id, $reviewed->id, $plain->id, $soldOut->id],
+            $this->get('/smartphones?sort=recommended')->assertOk()->viewData('smartphones')->pluck('id')->all()
+        );
+    }
+
     public function test_search_without_results_suggests_a_spelling()
     {
         // no brand: a random factory brand name could lift the fuzzy score over the threshold
@@ -187,6 +246,7 @@ class CatalogTest extends TestCase
             ->assertHeader('Content-Type', 'application/xml')
             ->assertSee('<loc>'.route('about').'</loc>', false)
             ->assertSee('<loc>'.route('details', $phone).'</loc>', false)
+            ->assertSee('<loc>'.route('smartphones.brand', Str::slug($phone->brand->name)).'</loc>', false)
             ->assertSee('<loc>'.url('/de/smartphones/'.$phone->getRouteKey()).'</loc>', false);
     }
 

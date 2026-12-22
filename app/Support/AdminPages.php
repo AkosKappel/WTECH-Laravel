@@ -17,6 +17,7 @@ class AdminPages
             'admin.orders' => [__('Orders'), ['admin.orders']],
             'admin.codes' => [__('Discount codes'), ['admin.codes', 'admin.codes.*']],
             'admin.stats' => [__('Visitors'), ['admin.stats']],
+            'admin.errors' => [__('Errors'), ['admin.errors']],
             'admin.translations' => [__('Translations'), ['admin.translations']],
             'admin.maintenance' => [__('Maintenance'), ['admin.maintenance']],
         ];

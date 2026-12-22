@@ -36,7 +36,8 @@
         if (min !== null && max !== null && min > max) { const swap = min; min = max; max = swap; }
 
         if (q) add('q', encodeURIComponent(q.value));
-        add('brand', list(checkedValues('brand')));
+        const brands = checkedValues('brand');
+        if (brands.length > 1) add('brand', list(brands));
         add('color', list(checkedValues('color')));
         add('price', min === null && max === null ? '' : (min === null ? '' : min) + '-' + (max === null ? '' : max));
         add('ram', list(checkedValues('ram')));
@@ -46,7 +47,8 @@
         add('sale', form.querySelector('input[name="sale"]').checked ? 'on' : '');
         const sort = form.querySelector('input[name="sort"]');
         if (sort) add('sort', encodeURIComponent(sort.value));
-        return form.action + (params.length ? '?' + params.join('&') : '');
+        const path = form.action + (brands.length === 1 ? '/brand/' + encodeURIComponent(brands[0]) : '');
+        return path + (params.length ? '?' + params.join('&') : '');
     }
 
     // ---- loading results in place -------------------------------------------------
@@ -58,6 +60,7 @@
         if (!el || !form.contains(el)) return null;
         if (el.name) return '[name="' + el.name + '"]' + (el.type === 'checkbox' ? '[value="' + el.value + '"]' : '');
         if (el.dataset.thumb) return '[data-thumb="' + el.dataset.thumb + '"]';
+        if (el.dataset.priceBand) return '[data-price-band="' + el.dataset.priceBand + '"]';
         if (el.hasAttribute('data-brand-search')) return '[data-brand-search]';
         const section = el.closest('[data-section]');
         if (section) return '[data-section="' + section.dataset.section + '"] ' + (el.tagName === 'SUMMARY' ? 'summary' : 'a');
@@ -167,11 +170,17 @@
         if (event.key === 'Enter' && event.target.matches('[data-brand-search]')) event.preventDefault();
     });
 
+    // the catalog itself or one of its brand pages, not a product
+    function isCatalogPath(pathname) {
+        const catalog = new URL(form.action).pathname;
+        return pathname === catalog || pathname.indexOf(catalog + '/brand/') === 0;
+    }
+
     // links to other filter combinations: chips, per-section clear, sort, pagination, clear all
     document.addEventListener('click', function (event) {
         const link = event.target.closest('a[data-catalog-link], #catalog-results nav a[href]');
         if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (link.origin !== window.location.origin || link.pathname !== new URL(form.action).pathname) return;
+        if (link.origin !== window.location.origin || !isCatalogPath(link.pathname)) return;
         event.preventDefault();
         const menu = link.closest('details.sort-menu');
         if (menu) menu.removeAttribute('open');

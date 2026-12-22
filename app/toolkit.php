@@ -4,12 +4,12 @@
  * Price in the current language's style, as Intl.NumberFormat writes it in details.js:
  * €1,234.56 in English, 1.234,56 € in German, 1 234,56 € in Slovak.
  */
-function formattedPrice($price): string
+function formattedPrice($price, int $decimals = 2): string
 {
     return match (app()->getLocale()) {
-        'en' => '€'.number_format((float) $price, 2, '.', ','),
-        'de' => number_format((float) $price, 2, ',', '.').' €',
-        default => number_format((float) $price, 2, ',', ' ').' €',
+        'en' => '€'.number_format((float) $price, $decimals, '.', ','),
+        'de' => number_format((float) $price, $decimals, ',', '.').' €',
+        default => number_format((float) $price, $decimals, ',', ' ').' €',
     };
 }
 

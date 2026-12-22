@@ -28,8 +28,10 @@ class SmartphoneController extends Controller
     {
         $filters = CatalogFilters::fromRequest($request);
 
+        abort_if($request->route('brand') !== null && $filters->brands === [], 404);
+
         // one clean URL per set of filters; old links (?Apple=Apple&min-price=…) redirect permanently
-        if ((string) $request->server('QUERY_STRING') !== $filters->canonicalQueryString()) {
+        if (! $filters->matchesUrl($request)) {
             return redirect()->to($filters->url([], true), $filters->legacy ? 301 : 302);
         }
 
@@ -45,6 +47,7 @@ class SmartphoneController extends Controller
             'filters' => $filters,
             'facets' => $filters->facets(),
             'priceBounds' => CatalogFilters::priceBounds(),
+            'priceBands' => $filters->priceBands(),
         ];
 
         // filter changes from catalog-filters.js: only the parts of the page that change

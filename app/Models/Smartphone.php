@@ -145,11 +145,19 @@ class Smartphone extends Model
             ->where('quantity', '>', 0)
             ->whereNotNull('description')
             ->whereHas('images')
-            ->withSum(['orders as units_sold' => fn ($orders) => $orders->notCancelled()->where('orders.created_at', '>=', now()->subDays(90))],
-                'order_smartphone.count')
+            ->withUnitsSold()
             ->orderByRaw('units_sold desc nulls last')
             ->orderByDesc('price')
             ->orderByDesc('id');
+    }
+
+    /**
+     * Adds units_sold: pieces ordered in the last 90 days, null for none.
+     */
+    public function scopeWithUnitsSold($query)
+    {
+        return $query->withSum(['orders as units_sold' => fn ($orders) => $orders->notCancelled()->where('orders.created_at', '>=', now()->subDays(90))],
+            'order_smartphone.count');
     }
 
     /**

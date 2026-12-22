@@ -49,6 +49,14 @@
                    class="mt-1 w-full rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-indigo-500 focus:ring-indigo-500"/>
         </label>
     </div>
+    <div class="mt-3 flex flex-wrap gap-2">
+        @foreach ($priceBands as $band)
+            <a href="{{ $band['url'] }}" data-catalog-link data-price-band="{{ $band['value'] }}" @if ($band['selected']) aria-current="true" @endif
+               class="pill {{ $band['count'] === 0 && !$band['selected'] ? 'opacity-40' : '' }}">
+                <span>{{ $band['label'] }} <span class="pill-count">{{ $band['count'] }}</span></span>
+            </a>
+        @endforeach
+    </div>
 </x-filter-section>
 
 {{-- Brand --}}

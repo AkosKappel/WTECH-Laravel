@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DiscountCodeController;
+use App\Http\Controllers\Admin\ErrorLogController;
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\StatsController;
@@ -80,6 +81,7 @@ Route::middleware(['auth', 'can:isAdmin'])->group(function () {
     Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders');
     Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.status')->whereNumber('order');
     Route::get('/admin/error-test', [ShopController::class, 'errorTest'])->name('admin.error-test');
+    Route::get('/admin/errors', [ErrorLogController::class, 'index'])->name('admin.errors');
     Route::get('/admin/stats', [StatsController::class, 'index'])->name('admin.stats');
     Route::get('/admin/translations', [TranslationController::class, 'index'])->name('admin.translations');
     Route::put('/admin/translations', [TranslationController::class, 'update'])->name('admin.translations.update');
@@ -100,6 +102,7 @@ Route::post('/demo-admin', [DemoAdminController::class, 'store'])->middleware(['
 
 // Products
 Route::get('/smartphones', [SmartphoneController::class, 'index'])->name('smartphones');
+Route::get('/smartphones/brand/{brand}', [SmartphoneController::class, 'index'])->name('smartphones.brand');
 Route::get('/search/suggest', [SmartphoneController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::get('/smartphones/{smartphone}/', [SmartphoneController::class, 'show'])->name('details');
 

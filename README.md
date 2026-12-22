@@ -132,16 +132,16 @@ The sections below cover the same topics.
 - **Typo-tolerant search** ("samsng", "iphon 15", "gogle pixel") using PostgreSQL trigram similarity, across names, brands and descriptions in every language, ranked by relevance; a search without results suggests a corrected spelling ("samsnug galxy" → "samsung galaxy")
 - **Live search suggestions** in the header while typing: image, price and stock, with keyboard navigation
 - **Quick find** with Ctrl+K / Cmd+K: a command palette that jumps to any page the visitor may open and lists matching phones while typing
-- **Filters:** price range (a dual slider plus number fields), brands with logos and a quick brand search, colour swatches, RAM, display size, operating system and in-stock only, each with a live count of matching phones
+- **Filters:** price range (a dual slider, number fields and quick picks such as €400 – €700), brands with logos and a quick brand search, colour swatches, RAM, display size, operating system and in-stock only, each with a live count of matching phones
 - **Collapsible filter sections** that remember their state and still show the selected values when collapsed, each with its own "Clear"
 - **Sale prices** with a "−20 %" badge and the old price struck through, an "On sale" filter, and sorting by the biggest discount
-- **Sorting** by relevance, newest, price, discount or name; active filters shown as removable chips (with colour dots, brand logos and icons) and "Clear all"
+- **Sorting** by relevance, newest, recommended (in stock, recent sales, then reviews), price, discount or name; active filters shown as removable chips (with colour dots, brand logos and icons) and "Clear all"
 - **No page reloads:** filter changes, chips, sorting and pagination update the results in place, with the address bar, title and back/forward buttons kept in sync; screen readers hear the new result count
-- **Clean, shareable URLs** such as `/smartphones?brand=apple,google&price=-800&sort=price-asc`. The form and links still work without JavaScript, and old-style links redirect permanently
+- **Clean, shareable URLs** such as `/smartphones?brand=apple,google&price=-800&sort=price-asc`, and a page per brand such as `/smartphones/brand/apple`. The form and links still work without JavaScript, and old-style links redirect permanently
 - **Reviews** with star ratings (one per customer, "Verified purchase" for buyers), a **wishlist**, and a **side-by-side comparison** of up to four phones
 - **Product detail** page with technical specs (RAM, OS and version, display size, resolution, dimensions), an image gallery, and a quantity selector that updates the total price live, under readable URLs such as `/smartphones/24-apple-iphone-15-pro-256gb`
 - **Similar phones** on the product page: phones in stock that are closest in price, operating system, brand and display size, one per model
-- **Search-engine ready:** canonical links, structured data (products with price and availability, breadcrumbs, the site search box), a sitemap, and `noindex` on search and filter pages
+- **Search-engine ready:** canonical links, structured data (products with price and availability, breadcrumbs, the site search box), a sitemap with the products and brand pages, and `noindex` on search and other filter pages
 - **Dark mode** that follows the system or a light/dark choice from the header, with no flash on page load
 - **Fast:** WebP thumbnails for product cards and lists, compressed text responses and cached static files
 - **Accessible:** a skip link, the current page marked in the navigation, labelled icon buttons, menus that report their state, and success messages as toasts that screen readers announce
@@ -187,6 +187,7 @@ The sections below cover the same topics.
 - Styled, translated pages for **404, 403, 419 (expired form), 429 (too many requests), 500 and 503**, plus generic 4xx/5xx pages; the maintenance page shows the expected wait
 - A **smart 404**: for a missing product URL such as `/smartphones/pixel-8` it searches for matching phones, otherwise it shows the newest ones
 - Unexpected errors get a **reference** (e.g. `ERR-7F3A9C`) that is shown to the visitor and written to the log, so a reported error can be found
+- **Error log** for admins: the errors of the last 14 days, the same error grouped with its count, last time and references
 - The 500 page doesn't touch the database or session, and if an error page itself fails, a plain fallback page is shown
 
 ### Languages
@@ -371,7 +372,7 @@ The database is filled by seeders with **13 brands** (Samsung, Apple, Xiaomi, Hu
 ### Filtering, Sorting & Pagination
 All catalog parameters go through one class, `App\Support\CatalogFilters`. It:
 - reads the clean parameters (and the old 2021 format, for redirects),
-- builds the **canonical URL** (fixed parameter order, no empty or default values),
+- builds the **canonical URL** (fixed parameter order, no empty or default values, a single brand in the path),
 - applies the filters to the query and sorts it,
 - computes **facet counts**, the number of matching phones per option with all the *other* filters applied.
 
@@ -379,7 +380,7 @@ The controller redirects any non-canonical URL to its clean form, so every set o
 
 ```php
 $filters = CatalogFilters::fromRequest($request);
-if ($request->server('QUERY_STRING') !== $filters->canonicalQueryString()) {
+if (! $filters->matchesUrl($request)) {
     return redirect()->to($filters->url([], true), $filters->legacy ? 301 : 302);
 }
 $smartphones = $filters->applySort($filters->apply(Smartphone::query()))
@@ -594,6 +595,7 @@ docker compose exec app vendor/bin/pint --test   # only check
 |---|---|---|
 | `GET` | `/` | Homepage |
 | `GET` | `/smartphones` | Catalog: `q`, `brand`, `color`, `price`, `ram`, `display`, `os`, `stock`, `sort`, `page` (see [Filtering](#filtering-sorting--pagination)); returns JSON partials for the `X-Catalog-Partial` header |
+| `GET` | `/smartphones/brand/{brand}` | Catalog of one brand, with the same other filters |
 | `GET` | `/search/suggest` | Live search suggestions (JSON, throttled) |
 | `GET` | `/smartphones/{id}-{slug}` | Product detail (`/smartphones/{id}` and outdated slugs redirect permanently) |
 | `GET` `POST` | `/cart` | View cart, add item |
@@ -617,6 +619,7 @@ docker compose exec app vendor/bin/pint --test   # only check
 | `GET` `POST` `PUT` `DELETE` | `/admin/codes…` | Discount codes |
 | `GET` | `/admin/stats` | Visitor statistics |
 | `GET` `PUT` `POST` | `/admin/translations…` | Translation manager, JSON export and import |
+| `GET` | `/admin/errors` | Recent errors from the log files, grouped |
 | `GET` `PUT` `DELETE` | `/admin/maintenance` | Plan, start and end maintenance |
 | `POST` | `/demo-admin` | Sign in as a new throwaway demo admin |
 | `GET` `POST` | `/smartphones/create`, `/smartphones/add` | Create product |

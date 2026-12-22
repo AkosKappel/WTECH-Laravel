@@ -7,12 +7,14 @@ use App\Models\Color;
 use App\Models\Smartphone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Catalog search, filters and sorting, read from clean query parameters such as
  * ?q=pixel&brand=apple,google&color=green&price=100-500&sort=price-asc.
+ * A single brand is part of the path instead: /smartphones/brand/apple?color=green.
  *
  * Parameters (always in this order, defaults left out):
  *   q        search text, typo-tolerant
@@ -24,7 +26,7 @@ use Illuminate\Support\Str;
  *   os       android, ios, other
  *   stock    "in" = in stock only
  *   sale     "on" = on sale only
- *   sort     relevance (default when searching), newest (default), price-asc, price-desc, name
+ *   sort     relevance (default when searching), newest (default), recommended, price-asc, price-desc, discount, name
  *   page     > 1
  */
 class CatalogFilters
@@ -35,7 +37,10 @@ class CatalogFilters
 
     const OS = ['android', 'ios', 'other'];
 
-    const SORTS = ['relevance', 'newest', 'price-asc', 'price-desc', 'discount', 'name'];
+    const SORTS = ['relevance', 'newest', 'recommended', 'price-asc', 'price-desc', 'discount', 'name'];
+
+    /** Price ranges offered as quick picks, in the format of the price parameter; both ends count. */
+    const PRICE_BANDS = ['-200', '200-400', '400-700', '700-1000', '1000-'];
 
     /** Minimum trigram word similarity for a fuzzy match; "pixl" → "Pixel" scores ~0.5, unrelated phones ~0.2. */
     const FUZZY_THRESHOLD = 0.4;
@@ -97,7 +102,7 @@ class CatalogFilters
         $input = $request->query();
 
         $filters->q = trim(Str::limit((string) ($input['q'] ?? ''), 100, ''));
-        $filters->brands = $filters->pick($filters->values($input['brand'] ?? []), array_keys($filters->brandIds));
+        $filters->brands = $filters->pick([...$filters->values($request->route('brand') ?? []), ...$filters->values($input['brand'] ?? [])], array_keys($filters->brandIds));
         $filters->colors = $filters->pick($filters->values($input['color'] ?? []), array_keys($filters->colorIds));
         $filters->ram = $filters->pick($filters->values($input['ram'] ?? []), self::RAM);
         $filters->display = $filters->pick($filters->values($input['display'] ?? []), self::DISPLAY);
@@ -107,8 +112,8 @@ class CatalogFilters
         $filters->sort = in_array($input['sort'] ?? null, self::SORTS, true) ? $input['sort'] : null;
         $filters->page = max(1, (int) ($input['page'] ?? 1));
 
-        if (isset($input['price']) && preg_match('/^\s*(\d*(?:\.\d+)?)\s*-\s*(\d*(?:\.\d+)?)\s*$/', $input['price'], $m)) {
-            [$filters->priceMin, $filters->priceMax] = [$m[1] !== '' ? (float) $m[1] : null, $m[2] !== '' ? (float) $m[2] : null];
+        if (isset($input['price'])) {
+            [$filters->priceMin, $filters->priceMax] = self::parsePrice($input['price']);
         }
         // separate fields from the filter form without JavaScript
         foreach (['price_min' => 'priceMin', 'price_max' => 'priceMax'] as $field => $property) {
@@ -121,6 +126,18 @@ class CatalogFilters
         $filters->normalise();
 
         return $filters;
+    }
+
+    /**
+     * "100-500", "100-" or "-500" → [min, max], null for an open side.
+     */
+    private static function parsePrice($price)
+    {
+        if (! is_string($price) || ! preg_match('/^\s*(\d*(?:\.\d+)?)\s*-\s*(\d*(?:\.\d+)?)\s*$/', $price, $m)) {
+            return [null, null];
+        }
+
+        return [$m[1] !== '' ? (float) $m[1] : null, $m[2] !== '' ? (float) $m[2] : null];
     }
 
     /**
@@ -233,17 +250,52 @@ class CatalogFilters
 
     public function url(array $overrides = [], $withPage = false)
     {
-        $query = self::queryString($this->params($overrides, $withPage));
+        [$brand, $params] = self::splitBrand($this->params($overrides, $withPage));
+        $query = self::queryString($params);
 
-        return route('smartphones').($query !== '' ? '?'.$query : '');
+        return ($brand === null ? route('smartphones') : route('smartphones.brand', $brand)).($query !== '' ? '?'.$query : '');
     }
 
     /**
-     * The query string exactly as it should look for these filters.
+     * Whether the request's URL is exactly the one for these filters.
      */
-    public function canonicalQueryString()
+    public function matchesUrl(Request $request)
     {
-        return self::queryString($this->params([], true));
+        [$brand, $params] = self::splitBrand($this->params([], true));
+
+        return $request->route('brand') === $brand && (string) $request->server('QUERY_STRING') === self::queryString($params);
+    }
+
+    /**
+     * A single brand goes into the path; the rest stays in the query string.
+     *
+     * @return array{0: ?string, 1: array}
+     */
+    private static function splitBrand(array $params)
+    {
+        if (count($params['brand'] ?? []) !== 1) {
+            return [null, $params];
+        }
+
+        return [$params['brand'][0], Arr::except($params, 'brand')];
+    }
+
+    /**
+     * Search engines may list the plain catalog and one page per brand; searches and other
+     * filter combinations are endless near-duplicates.
+     */
+    public function isIndexable()
+    {
+        return self::splitBrand($this->params())[1] === [];
+    }
+
+    public function heading()
+    {
+        if ($this->q !== '') {
+            return __('Results for “:query”', ['query' => $this->q]);
+        }
+
+        return count($this->brands) === 1 ? __(':brand smartphones', ['brand' => $this->brandNames[$this->brands[0]]]) : __('Smartphones');
     }
 
     /**
@@ -390,7 +442,7 @@ class CatalogFilters
 
     public function pageTitle()
     {
-        return ($this->q !== '' ? __('Search: :query', ['query' => $this->q]) : __('Smartphones')).' | SmartTech';
+        return ($this->q !== '' ? __('Search: :query', ['query' => $this->q]) : $this->heading()).' | SmartTech';
     }
 
     /**
@@ -480,6 +532,13 @@ class CatalogFilters
                 $query->orderByRaw('(lower(unaccent(smartphones.name)) like unaccent(?)) desc', [$like])
                     ->orderByRaw(self::similaritySql().' desc', [$this->q]);
                 break;
+            case 'recommended':
+                // in stock first, then by recent sales and by reviews
+                $query->withUnitsSold()
+                    ->orderByRaw('(smartphones.quantity > 0) desc')
+                    ->orderByRaw('units_sold desc nulls last')
+                    ->orderByRaw('(select avg(reviews.rating) from reviews where reviews.smartphone_id = smartphones.id) desc nulls last');
+                break;
             case 'price-asc':
                 $query->orderByRaw(Smartphone::currentPriceSql());
                 break;
@@ -543,6 +602,32 @@ class CatalogFilters
         return [(int) ($row->min ?? 0), (int) ($row->max ?? 0)];
     }
 
+    /**
+     * The quick price picks: label, number of phones, whether it is the current range, and the URL
+     * that sets it (or clears it when it is the current one).
+     *
+     * @return array
+     */
+    public function priceBands()
+    {
+        $price = Smartphone::currentPriceSql();
+        $current = $this->params()['price'] ?? null;
+
+        return array_map(function ($band) use ($price, $current) {
+            [$min, $max] = self::parsePrice($band);
+            $query = $this->apply(Smartphone::query(), 'price');
+
+            return [
+                'value' => $band,
+                'label' => self::rangeLabel($min, $max, 0),
+                'count' => $query->when($min !== null, fn ($query) => $query->whereRaw("$price >= ?", [$min]))
+                    ->when($max !== null, fn ($query) => $query->whereRaw("$price <= ?", [$max]))->count(),
+                'selected' => $band === $current,
+                'url' => $this->url(['price' => $band === $current ? null : $band]),
+            ];
+        }, self::PRICE_BANDS);
+    }
+
     public function brandOptions()
     {
         return $this->brandNames;
@@ -594,6 +679,7 @@ class CatalogFilters
         return [
             'relevance' => __('Best match'),
             'newest' => __('Newest'),
+            'recommended' => __('Recommended'),
             'price-asc' => __('Price: low to high'),
             'price-desc' => __('Price: high to low'),
             'discount' => __('Biggest discount'),
@@ -603,13 +689,18 @@ class CatalogFilters
 
     public function priceLabel()
     {
-        if ($this->priceMin !== null && $this->priceMax !== null) {
-            return formattedPrice($this->priceMin).' – '.formattedPrice($this->priceMax);
+        return self::rangeLabel($this->priceMin, $this->priceMax);
+    }
+
+    private static function rangeLabel($min, $max, int $decimals = 2)
+    {
+        if ($min !== null && $max !== null) {
+            return formattedPrice($min, $decimals).' – '.formattedPrice($max, $decimals);
         }
 
-        return $this->priceMin !== null
-            ? __('from :price', ['price' => formattedPrice($this->priceMin)])
-            : __('up to :price', ['price' => formattedPrice($this->priceMax)]);
+        return $min !== null
+            ? __('from :price', ['price' => formattedPrice($min, $decimals)])
+            : __('up to :price', ['price' => formattedPrice($max, $decimals)]);
     }
 
     /**

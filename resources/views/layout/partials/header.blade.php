@@ -2,7 +2,7 @@
 @php
     // current section for the navigation; product pages count as Products
     $navActive = [
-        'products' => request()->routeIs('smartphones', 'details'),
+        'products' => request()->routeIs('smartphones', 'smartphones.brand', 'details'),
         'about' => request()->routeIs('about'),
         'admin' => request()->routeIs('admin', 'admin.*', 'smartphones.add', 'smartphones.edit'),
     ];

@@ -8,6 +8,7 @@ use App\Models\Smartphone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ShopController extends Controller
 {
@@ -55,16 +56,18 @@ class ShopController extends Controller
     }
 
     /**
-     * Pages for search engines: the shop's fixed pages and every product.
+     * Pages for search engines: the shop's fixed pages, every brand and every product.
      */
     public function sitemap()
     {
         $pages = collect(['home', 'smartphones', 'about', 'contact', 'shipping', 'payment-methods', 'returns', 'terms', 'privacy'])
             ->map(fn ($name) => ['loc' => route($name), 'lastmod' => null]);
+        $brands = Brand::has('smartphones')->orderBy('name')->get()
+            ->map(fn ($brand) => ['loc' => route('smartphones.brand', Str::slug($brand->name)), 'lastmod' => null]);
         $products = Smartphone::query()->orderBy('id')->get(['id', 'name', 'updated_at'])
             ->map(fn ($smartphone) => ['loc' => route('details', $smartphone), 'lastmod' => $smartphone->updated_at]);
 
-        return response()->view('sitemap', ['urls' => $pages->concat($products)])
+        return response()->view('sitemap', ['urls' => $pages->concat($brands)->concat($products)])
             ->header('Content-Type', 'application/xml');
     }
 
