@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Exceptions\OutOfStockException;
+use App\Exceptions\TotalChangedException;
 use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\Smartphone;
@@ -12,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Turns the cart into an order: takes the phones out of stock and uses up the discount code,
- * all or nothing. Prices and stock are read again here, never taken from the cart.
+ * all or nothing. Prices and stock are read again here, never taken from the cart; when that
+ * changes the total the customer saw, nothing is ordered.
  */
 class PlaceOrder
 {
@@ -22,7 +24,7 @@ class PlaceOrder
      * @param  User|null  $customer  the signed-in customer, null for a guest
      * @param  array  $guestDetails  a guest's address and e-mail
      *
-     * @throws OutOfStockException
+     * @throws OutOfStockException|TotalChangedException
      */
     public function __invoke(?User $customer, array $guestDetails, string $delivery, string $payment): Order
     {
@@ -34,12 +36,16 @@ class PlaceOrder
             $total = $this->total($counts, $smartphones);
             [$code, $discount] = $this->useDiscountCode($total, $customer, $guestDetails['email'] ?? null);
 
+            if (round($total - $discount, 2) !== $this->cart->shownTotal()) {
+                throw new TotalChangedException(__('The total of your cart has changed, because a price changed or your discount code no longer applies. Please check it before you confirm the order.'));
+            }
+
             // every guest order gets its own record, also with an e-mail used before: nobody has
             // proven the address is theirs, so they must not see or change each other's details
             $customer ??= User::create($guestDetails);
 
             $order = Order::create([
-                'subtotal' => round($total, 2),
+                'subtotal' => $total,
                 'discount' => $discount,
                 'discount_code' => $code?->code,
                 'total_price' => round($total - $discount, 2),
@@ -70,7 +76,7 @@ class PlaceOrder
             }
 
             return $smartphone->current_price * $count;
-        })->sum();
+        })->pipe(fn (Collection $lines) => round($lines->sum(), 2));
     }
 
     /**

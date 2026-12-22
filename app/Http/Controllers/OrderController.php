@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\OutOfStockException;
+use App\Exceptions\TotalChangedException;
 use App\Facades\Cart;
 use App\Models\Order;
 use App\Support\Address;
@@ -120,7 +121,7 @@ class OrderController extends Controller
                 $request->session()->get('delivery'),
                 $request->payment,
             );
-        } catch (OutOfStockException $e) {
+        } catch (OutOfStockException|TotalChangedException $e) {
             return redirect()->route('cart')->withErrors(['cart' => $e->getMessage()]);
         }
 

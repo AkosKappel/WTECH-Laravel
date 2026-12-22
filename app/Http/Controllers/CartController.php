@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Facades\Cart;
 use App\Models\DiscountCode;
 use App\Models\Smartphone;
+use App\Support\Cart as CartService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -21,11 +22,15 @@ class CartController extends Controller
      */
     public function index(Request $request)
     {
+        Cart::refresh();
+        Cart::markTotalShown();
+
         // an empty cart suggests a few popular phones instead of leaving the page bare
         $suggestions = Cart::count() > 0 ? collect() : Smartphone::bestSelling()->withAvg('reviews', 'rating')->withCount('reviews')
             ->take(20)->get()->unique('model_name')->take(4);
 
         return view('layout/cart/cart', [
+            'repriced' => $request->session()->pull(CartService::REPRICED_KEY, false),
             'suggestions' => $suggestions,
             'onSale' => $suggestions->isEmpty() ? 0 : Smartphone::whereRaw(Smartphone::onSaleSql())->where('quantity', '>', 0)->count(),
             'wishlistCount' => $request->user()?->wishlist()->count() ?? 0,
@@ -66,6 +71,7 @@ class CartController extends Controller
     {
         $request->validate(['product_quantity' => 'required|integer|min:0']);
 
+        Cart::refresh();
         $item = Cart::get($rowId);
         if ($item !== null) {
             Cart::update($rowId, min($request->product_quantity, $item->maxQuantity));
@@ -75,6 +81,9 @@ class CartController extends Controller
         if ($request->expectsJson()) {
             $item = Cart::get($rowId);
             abort_if($item === null, 404);
+            // the page shows old unit prices: any error makes cart.js reload it, with a notice
+            abort_if($request->session()->has(CartService::REPRICED_KEY), 409);
+            Cart::markTotalShown();
 
             return response()->json([
                 'qty' => $item->qty,
@@ -108,6 +117,7 @@ class CartController extends Controller
     {
         $request->validate(['code' => 'required|string|max:40']);
 
+        Cart::refresh();
         $code = DiscountCode::findByCode($request->code);
         $problem = $code ? Cart::problemWith($code) : __('This code does not exist.');
         if ($problem !== null) {

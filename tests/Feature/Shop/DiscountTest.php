@@ -16,6 +16,7 @@ class DiscountTest extends TestCase
 
     private function checkout()
     {
+        $this->get('/cart');
         $this->put('/address', [
             'first_name' => 'Jana', 'last_name' => 'Nováková', 'phone_number' => '+421 900 123 456',
             'email' => 'jana@example.com', 'street' => 'Hlavná', 'descriptive_number' => '12',

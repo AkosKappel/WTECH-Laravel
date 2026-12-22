@@ -20,6 +20,12 @@ class Cart
 
     const DISCOUNT_KEY = 'discount_code';
 
+    /** The total the customer last saw, which is the only one an order may be placed for. */
+    const SHOWN_TOTAL_KEY = 'cart_shown_total';
+
+    /** Set when prices changed since the cart was last shown, until the cart page has said so. */
+    const REPRICED_KEY = 'cart_repriced';
+
     const TABLE = 'shoppingcarts';
 
     const INSTANCE = 'default';
@@ -99,6 +105,38 @@ class Cart
         return round($this->total() - $this->discount(), 2);
     }
 
+    /**
+     * Take names, prices and stock from the database again. A phone that is gone or sold out stays
+     * in the cart, where the checkout asks the customer to remove it.
+     */
+    public function refresh(): void
+    {
+        $content = $this->content();
+        $phones = Smartphone::whereKey($content->pluck('id'))->get()->keyBy('id');
+        foreach ($content as $item) {
+            if ($phone = $phones->get($item->id)) {
+                if ($item->price !== $phone->current_price) {
+                    session()->put(self::REPRICED_KEY, true);
+                }
+                $item->name = $phone->name;
+                $item->price = $phone->current_price;
+                $item->maxQuantity = (int) $phone->quantity;
+            }
+        }
+        $this->fill($content);
+    }
+
+    /** Remember the total about to be shown to the customer. */
+    public function markTotalShown(): void
+    {
+        session()->put(self::SHOWN_TOTAL_KEY, $this->grandTotal());
+    }
+
+    public function shownTotal(): ?float
+    {
+        return session(self::SHOWN_TOTAL_KEY);
+    }
+
     public function get(string $rowId): ?CartItem
     {
         return $this->content()->get($rowId);
@@ -155,7 +193,7 @@ class Cart
 
     public function destroy(): void
     {
-        session()->forget([self::SESSION_KEY, self::DISCOUNT_KEY]);
+        session()->forget([self::SESSION_KEY, self::DISCOUNT_KEY, self::SHOWN_TOTAL_KEY, self::REPRICED_KEY]);
     }
 
     /**

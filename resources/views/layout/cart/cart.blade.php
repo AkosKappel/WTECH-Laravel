@@ -9,6 +9,8 @@
                     @endforeach
                 </ul>
             </div>
+        @elseif ($repriced)
+            <p class="mb-6 rounded-lg bg-yellow-50 p-4 text-sm text-yellow-900" role="status">{{ __('Prices in your cart have changed. The amounts below are the current ones.') }}</p>
         @endif
 
         {{-- Cart Header --}}

@@ -155,6 +155,21 @@ class CartTest extends TestCase
         $this->get('/cart')->assertOk()->assertSee('€59.97');
     }
 
+    public function test_the_cart_shows_current_prices_and_says_when_they_changed()
+    {
+        $phone = Smartphone::factory()->create(['price' => 100, 'quantity' => 5]);
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
+        $this->get('/cart')->assertSee('€100.00')->assertDontSee('Prices in your cart have changed');
+        $phone->update(['price' => 120]);
+
+        // a quantity change from cart.js, which reloads the page on an error
+        $this->putJson('/cart/'.$phone->id, ['product_quantity' => 2])->assertConflict();
+        $this->get('/cart')->assertSee('Prices in your cart have changed')->assertSee('€240.00');
+        $this->get('/cart')->assertDontSee('Prices in your cart have changed');
+        $this->putJson('/cart/'.$phone->id, ['product_quantity' => 3])->assertOk()->assertJsonPath('total', '€360.00');
+        $this->assertSame(360.0, Cart::shownTotal());
+    }
+
     public function test_an_empty_cart_suggests_popular_phones_and_deals()
     {
         Smartphone::factory()->has(Image::factory())->create(['name' => 'Nebula Phone X', 'price' => 500, 'sale_price' => 400]);

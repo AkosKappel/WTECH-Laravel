@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shop;
 
 use App\Facades\Cart;
+use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\Smartphone;
 use App\Models\User;
@@ -30,6 +31,7 @@ class CheckoutTest extends TestCase
 
     private function checkoutUpToPayment(array $overrides = [])
     {
+        $this->get('/cart')->assertOk();
         $this->put('/address', $this->address($overrides))->assertRedirect(route('delivery'));
         $this->post('/delivery', ['transport' => 'Courier Delivery'])->assertRedirect(route('payment'));
     }
@@ -90,6 +92,40 @@ class CheckoutTest extends TestCase
 
         $this->assertEquals(0, Order::count());
         $this->assertEquals(1, $phone->fresh()->quantity);
+    }
+
+    public function test_a_changed_price_sends_the_customer_back_to_the_cart_first()
+    {
+        $phone = Smartphone::factory()->create(['price' => 100, 'sale_price' => 80, 'sale_ends_at' => now()->addHour()]);
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 2]);
+        $this->checkoutUpToPayment();
+        $this->travel(2)->hours();
+
+        $this->post('/payment', ['payment' => 'Cash on Delivery'])
+            ->assertRedirect(route('cart'))
+            ->assertSessionHasErrors('cart');
+        $this->assertSame(0, Order::count());
+
+        $this->get('/cart')->assertSee('The total of your cart has changed')->assertSee('€200.00')->assertDontSee('€160.00');
+        $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('order.complete'));
+        $this->assertEqualsWithDelta(200, Order::sole()->total_price, 0.001);
+    }
+
+    public function test_a_code_that_stopped_applying_sends_the_customer_back_to_the_cart_first()
+    {
+        $code = DiscountCode::create(['code' => 'DEMO10', 'type' => 'percent', 'value' => 10]);
+        $phone = Smartphone::factory()->create(['price' => 100]);
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
+        $this->post('/cart/code', ['code' => 'DEMO10']);
+        $this->checkoutUpToPayment();
+        $code->update(['active' => false]);
+
+        $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('cart'))->assertSessionHasErrors('cart');
+        $this->assertSame(0, Order::count());
+
+        $this->get('/cart')->assertSee('This code has expired.')->assertSee('€100.00');
+        $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('order.complete'));
+        $this->assertEqualsWithDelta(100, Order::sole()->total_price, 0.001);
     }
 
     public function test_unknown_delivery_method_is_rejected()
