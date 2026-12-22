@@ -18,7 +18,7 @@ class Order extends Model
         'status',
         'delivery_method',
         'payment_method',
-        'user_id'
+        'user_id',
     ];
 
     const CANCELLED = 'cancelled';
@@ -84,7 +84,7 @@ class Order extends Model
      * Move the order to another status. Cancelling returns its phones to stock and gives the
      * discount code back.
      *
-     * @param string[] $from statuses the change is allowed from
+     * @param  string[]  $from  statuses the change is allowed from
      * @return bool false when the order can't move there (any more)
      */
     public function changeStatus(string $status, array $from = self::STATUSES): bool
@@ -92,7 +92,7 @@ class Order extends Model
         return DB::transaction(function () use ($status, $from) {
             // lock the row and look again, so two requests can't return the same stock twice
             $this->setRawAttributes(static::whereKey($this->id)->lockForUpdate()->firstOrFail()->getAttributes(), true);
-            if (!in_array($this->status, $from, true) || !in_array($status, $this->nextStatuses(), true)) {
+            if (! in_array($this->status, $from, true) || ! in_array($status, $this->nextStatuses(), true)) {
                 return false;
             }
 
@@ -131,11 +131,11 @@ class Order extends Model
      */
     public function getNumberAttribute()
     {
-        return 'ST-' . str_pad($this->id, 6, '0', STR_PAD_LEFT);
+        return 'ST-'.str_pad($this->id, 6, '0', STR_PAD_LEFT);
     }
 
-    public function user() {
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
-
 }

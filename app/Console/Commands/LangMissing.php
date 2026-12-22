@@ -40,7 +40,7 @@ class LangMissing extends Command
             $file = resource_path("lang/$locale.json");
             $translations = File::exists($file) ? json_decode(File::get($file), true) : [];
             $missing = array_values(array_filter($keys, function ($key) use ($translations) {
-                return !array_key_exists($key, $translations);
+                return ! array_key_exists($key, $translations);
             }));
             sort($missing);
 

@@ -32,13 +32,13 @@ class DemoReset extends Command
      */
     public function handle()
     {
-        if (!$this->option('force') && !$this->confirm('This deletes all accounts, orders, products and uploads. Continue?')) {
+        if (! $this->option('force') && ! $this->confirm('This deletes all accounts, orders, products and uploads. Continue?')) {
             return 1;
         }
 
         // planned maintenance that is already on stays on: the reset must not lift it
         $wasDown = app()->maintenanceMode()->active();
-        if (!$wasDown) {
+        if (! $wasDown) {
             $this->callSilent('down', ['--retry' => 15]);
         }
 
@@ -57,7 +57,7 @@ class DemoReset extends Command
             File::delete(File::files(storage_path('framework/sessions')));
             $this->call('cache:clear');
         } finally {
-            if (!$wasDown) {
+            if (! $wasDown) {
                 $this->callSilent('up');
             }
         }
@@ -80,14 +80,14 @@ class DemoReset extends Command
      */
     private function exportPageViews()
     {
-        if (!Schema::hasTable('page_views')) {
+        if (! Schema::hasTable('page_views')) {
             return null;
         }
 
         $file = storage_path('app/page-views-backup.jsonl');
         $handle = fopen($file, 'w');
         DB::table('page_views')->where('created_at', '>=', now()->subDays(90))->orderBy('id')
-            ->lazyById(1000)->each(fn ($row) => fwrite($handle, json_encode((array) $row) . "\n"));
+            ->lazyById(1000)->each(fn ($row) => fwrite($handle, json_encode((array) $row)."\n"));
         fclose($handle);
 
         return $file;
@@ -132,7 +132,7 @@ class DemoReset extends Command
         })->all();
         foreach (File::files(public_path('images')) as $file) {
             $name = $file->getFilename();
-            if (preg_match('/^smartphone-\d+-\d+\.(jpe?g|png|webp)$/i', $name) && !in_array($name, $seeded)) {
+            if (preg_match('/^smartphone-\d+-\d+\.(jpe?g|png|webp)$/i', $name) && ! in_array($name, $seeded)) {
                 File::delete($file->getPathname());
                 $removed++;
             }

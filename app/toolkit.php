@@ -7,9 +7,9 @@
 function formattedPrice($price): string
 {
     return match (app()->getLocale()) {
-        'en' => '€' . number_format((float) $price, 2, '.', ','),
-        'de' => number_format((float) $price, 2, ',', '.') . ' €',
-        default => number_format((float) $price, 2, ',', ' ') . ' €',
+        'en' => '€'.number_format((float) $price, 2, '.', ','),
+        'de' => number_format((float) $price, 2, ',', '.').' €',
+        default => number_format((float) $price, 2, ',', ' ').' €',
     };
 }
 
@@ -28,7 +28,7 @@ function localizedNumber($number): string
  */
 function formattedRam($megabytes): string
 {
-    return $megabytes >= 1024 ? localizedNumber(round($megabytes / 1024, 1)) . ' GB' : $megabytes . ' MB';
+    return $megabytes >= 1024 ? localizedNumber(round($megabytes / 1024, 1)).' GB' : $megabytes.' MB';
 }
 
 /**
@@ -41,8 +41,8 @@ function localizedUrl(string $locale, ?string $url = null): string
     $root = rtrim(app('url')->formatRoot(app('url')->formatScheme()), '/');
     $path = $url === null ? request()->getRequestUri() : (substr($url, strlen($root)) ?: '/');
     // drop a language prefix the URL may already have
-    $path = preg_replace('#^/(' . implode('|', array_keys(config('app.locales'))) . ')(?=/|\?|$)#', '', $path) ?: '/';
-    $prefix = $locale === config('app.fallback_locale') ? '' : '/' . $locale;
+    $path = preg_replace('#^/('.implode('|', array_keys(config('app.locales'))).')(?=/|\?|$)#', '', $path) ?: '/';
+    $prefix = $locale === config('app.fallback_locale') ? '' : '/'.$locale;
 
-    return $root . ($prefix !== '' && $path === '/' ? $prefix : $prefix . $path);
+    return $root.($prefix !== '' && $path === '/' ? $prefix : $prefix.$path);
 }

@@ -30,31 +30,47 @@ use Illuminate\Support\Str;
 class CatalogFilters
 {
     const RAM = ['4', '6', '8', '12'];
+
     const DISPLAY = ['compact', 'standard', 'large'];
+
     const OS = ['android', 'ios', 'other'];
+
     const SORTS = ['relevance', 'newest', 'price-asc', 'price-desc', 'discount', 'name'];
 
     /** Minimum trigram word similarity for a fuzzy match; "pixl" → "Pixel" scores ~0.5, unrelated phones ~0.2. */
     const FUZZY_THRESHOLD = 0.4;
 
     public $q = '';
+
     public $brands = [];
+
     public $colors = [];
+
     public $priceMin = null;
+
     public $priceMax = null;
+
     public $ram = [];
+
     public $display = [];
+
     public $os = [];
+
     public $inStock = false;
+
     public $onSale = false;
+
     public $sort = null;
+
     public $page = 1;
 
     /** Whether the request used the old parameter format (?Apple=Apple&min-price=…). */
     public $legacy = false;
 
     private $brandIds;   // slug => id
+
     private $brandNames; // slug => name
+
     private $colorIds;   // name_en => id
 
     public function __construct()
@@ -73,12 +89,11 @@ class CatalogFilters
      * Read filters from the request: the clean format, the plain form submit
      * (brand[]=apple, price_min=…), and the old format, for redirects.
      *
-     * @param Request $request
      * @return static
      */
     public static function fromRequest(Request $request)
     {
-        $filters = new static();
+        $filters = new static;
         $input = $request->query();
 
         $filters->q = trim(Str::limit((string) ($input['q'] ?? ''), 100, ''));
@@ -138,7 +153,7 @@ class CatalogFilters
             }
         }
         if (in_array($input['sort'] ?? null, ['asc', 'desc'], true)) {
-            $this->sort = 'price-' . $input['sort'];
+            $this->sort = 'price-'.$input['sort'];
             $this->legacy = true;
         }
     }
@@ -178,8 +193,8 @@ class CatalogFilters
     /**
      * Query parameters in canonical order, without defaults.
      *
-     * @param array $overrides e.g. ['brand' => null] to build a "remove this filter" link
-     * @param bool $withPage
+     * @param  array  $overrides  e.g. ['brand' => null] to build a "remove this filter" link
+     * @param  bool  $withPage
      * @return array
      */
     public function params(array $overrides = [], $withPage = false)
@@ -189,7 +204,7 @@ class CatalogFilters
             'brand' => $this->brands ?: null,
             'color' => $this->colors ?: null,
             'price' => $this->priceMin !== null || $this->priceMax !== null
-                ? $this->number($this->priceMin) . '-' . $this->number($this->priceMax) : null,
+                ? $this->number($this->priceMin).'-'.$this->number($this->priceMax) : null,
             'ram' => $this->ram ?: null,
             'display' => $this->display ?: null,
             'os' => $this->os ?: null,
@@ -212,7 +227,7 @@ class CatalogFilters
         return implode('&', array_map(function ($key, $value) {
             $value = is_array($value) ? implode(',', array_map('rawurlencode', $value)) : rawurlencode((string) $value);
 
-            return $key . '=' . $value;
+            return $key.'='.$value;
         }, array_keys($params), $params));
     }
 
@@ -220,7 +235,7 @@ class CatalogFilters
     {
         $query = self::queryString($this->params($overrides, $withPage));
 
-        return route('smartphones') . ($query !== '' ? '?' . $query : '');
+        return route('smartphones').($query !== '' ? '?'.$query : '');
     }
 
     /**
@@ -257,7 +272,7 @@ class CatalogFilters
     {
         $chips = [];
         if ($this->q !== '') {
-            $chips[] = $this->chip('q', $this->q, '“' . $this->q . '”', $this->clearUrl('q'));
+            $chips[] = $this->chip('q', $this->q, '“'.$this->q.'”', $this->clearUrl('q'));
         }
         foreach ($this->brands as $slug) {
             $chips[] = $this->chip('brand', $slug, $this->brandNames[$slug], $this->toggleUrl('brand', $slug));
@@ -291,7 +306,7 @@ class CatalogFilters
     /**
      * Link that removes one whole filter (all brands, the price range, …).
      *
-     * @param string $filter q, brand, color, price, ram, display, os or stock
+     * @param  string  $filter  q, brand, color, price, ram, display, os or stock
      * @return string
      */
     public function clearUrl($filter)
@@ -307,7 +322,7 @@ class CatalogFilters
     /**
      * Labels of the values set for one filter, for the summary of a collapsed section.
      *
-     * @param string $filter
+     * @param  string  $filter
      * @return array
      */
     public function selectedLabels($filter)
@@ -375,7 +390,7 @@ class CatalogFilters
 
     public function pageTitle()
     {
-        return ($this->q !== '' ? __('Search: :query', ['query' => $this->q]) : __('Smartphones')) . ' | SmartTech';
+        return ($this->q !== '' ? __('Search: :query', ['query' => $this->q]) : __('Smartphones')).' | SmartTech';
     }
 
     /**
@@ -383,7 +398,7 @@ class CatalogFilters
      */
     public static function brandLogoUrl($slug)
     {
-        $file = 'images/brands/' . $slug . '.svg';
+        $file = 'images/brands/'.$slug.'.svg';
 
         return file_exists(public_path($file)) ? asset($file) : null;
     }
@@ -391,8 +406,7 @@ class CatalogFilters
     /**
      * Apply the search and filters to a query.
      *
-     * @param Builder $query
-     * @param string|null $except filter to leave out, used for the per-option counts
+     * @param  string|null  $except  filter to leave out, used for the per-option counts
      * @return Builder
      */
     public function apply(Builder $query, $except = null)
@@ -412,16 +426,16 @@ class CatalogFilters
         }
         if ($except !== 'price') {
             if ($this->priceMin !== null) {
-                $query->whereRaw(Smartphone::currentPriceSql() . ' >= ?', [$this->priceMin]);
+                $query->whereRaw(Smartphone::currentPriceSql().' >= ?', [$this->priceMin]);
             }
             if ($this->priceMax !== null) {
-                $query->whereRaw(Smartphone::currentPriceSql() . ' <= ?', [$this->priceMax]);
+                $query->whereRaw(Smartphone::currentPriceSql().' <= ?', [$this->priceMax]);
             }
         }
         foreach (['ram' => 'ramBucketSql', 'display' => 'displayBucketSql', 'os' => 'osBucketSql'] as $filter => $bucketSql) {
             if ($this->$filter && $except !== $filter) {
                 $placeholders = implode(',', array_fill(0, count($this->$filter), '?'));
-                $query->whereRaw('(' . self::$bucketSql() . ") in ($placeholders)", $this->$filter);
+                $query->whereRaw('('.self::$bucketSql().") in ($placeholders)", $this->$filter);
             }
         }
         if ($this->onSale && $except !== 'sale') {
@@ -436,11 +450,11 @@ class CatalogFilters
 
     private function applySearch(Builder $query)
     {
-        $like = '%' . addcslashes(mb_strtolower($this->q), '%_\\') . '%';
+        $like = '%'.addcslashes(mb_strtolower($this->q), '%_\\').'%';
 
         $query->where(function ($where) use ($like) {
             if (mb_strlen($this->q) >= 3) {
-                $where->whereRaw(self::similaritySql() . ' >= ?', [$this->q, self::FUZZY_THRESHOLD]);
+                $where->whereRaw(self::similaritySql().' >= ?', [$this->q, self::FUZZY_THRESHOLD]);
             }
             $where->orWhereRaw('lower(unaccent(smartphones.name)) like unaccent(?)', [$like])
                 ->orWhereRaw("lower(unaccent(concat_ws(' ', smartphones.operating_system, smartphones.description,
@@ -461,20 +475,20 @@ class CatalogFilters
     {
         switch ($this->sort()) {
             case 'relevance':
-                $like = '%' . addcslashes(mb_strtolower($this->q), '%_\\') . '%';
+                $like = '%'.addcslashes(mb_strtolower($this->q), '%_\\').'%';
                 // names containing the text first, then by similarity
                 $query->orderByRaw('(lower(unaccent(smartphones.name)) like unaccent(?)) desc', [$like])
-                    ->orderByRaw(self::similaritySql() . ' desc', [$this->q]);
+                    ->orderByRaw(self::similaritySql().' desc', [$this->q]);
                 break;
             case 'price-asc':
                 $query->orderByRaw(Smartphone::currentPriceSql());
                 break;
             case 'price-desc':
-                $query->orderByRaw(Smartphone::currentPriceSql() . ' desc');
+                $query->orderByRaw(Smartphone::currentPriceSql().' desc');
                 break;
             case 'discount':
                 // biggest saving in percent first; phones without a sale last
-                $query->orderByRaw('case when ' . Smartphone::onSaleSql() . ' then smartphones.sale_price / smartphones.price else 1 end');
+                $query->orderByRaw('case when '.Smartphone::onSaleSql().' then smartphones.sale_price / smartphones.price else 1 end');
                 break;
             case 'name':
                 $query->orderBy('smartphones.name');
@@ -590,7 +604,7 @@ class CatalogFilters
     public function priceLabel()
     {
         if ($this->priceMin !== null && $this->priceMax !== null) {
-            return formattedPrice($this->priceMin) . ' – ' . formattedPrice($this->priceMax);
+            return formattedPrice($this->priceMin).' – '.formattedPrice($this->priceMax);
         }
 
         return $this->priceMin !== null

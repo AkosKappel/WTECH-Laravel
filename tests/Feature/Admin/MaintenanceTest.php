@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\User;
 use App\Support\Maintenance;
+use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
@@ -20,11 +21,11 @@ class MaintenanceTest extends TestCase
 
         // own storage and an in-memory maintenance flag: tests inside the app container
         // must never write the live site's plan or take it down
-        $this->storage = sys_get_temp_dir() . '/wtech-maintenance-test-' . uniqid();
-        File::ensureDirectoryExists($this->storage . '/app');
+        $this->storage = sys_get_temp_dir().'/wtech-maintenance-test-'.uniqid();
+        File::ensureDirectoryExists($this->storage.'/app');
         $this->app->useStoragePath($this->storage);
         config(['app.maintenance.driver' => 'cache', 'app.maintenance.store' => 'array']);
-        $this->app->forgetInstance(\Illuminate\Contracts\Foundation\MaintenanceMode::class);
+        $this->app->forgetInstance(MaintenanceMode::class);
     }
 
     protected function tearDown(): void

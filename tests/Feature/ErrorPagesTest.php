@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -44,7 +45,7 @@ class ErrorPagesTest extends TestCase
     private function down(array $options)
     {
         config(['app.maintenance.driver' => 'cache', 'app.maintenance.store' => 'array']);
-        $this->app->forgetInstance(\Illuminate\Contracts\Foundation\MaintenanceMode::class);
+        $this->app->forgetInstance(MaintenanceMode::class);
         $this->app->maintenanceMode()->activate($options);
     }
 

@@ -44,10 +44,10 @@ class LocaleAndLimitsTest extends TestCase
     public function test_pages_link_within_their_language_and_name_the_alternatives()
     {
         $this->get('/de/about')
-            ->assertSee('href="' . url('/de/smartphones') . '"', false)
-            ->assertSee('<link rel="alternate" hreflang="sk" href="' . url('/sk/about') . '" />', false)
-            ->assertSee('<link rel="alternate" hreflang="x-default" href="' . url('/about') . '" />', false)
-            ->assertSee('<link rel="canonical" href="' . url('/de/about') . '" />', false);
+            ->assertSee('href="'.url('/de/smartphones').'"', false)
+            ->assertSee('<link rel="alternate" hreflang="sk" href="'.url('/sk/about').'" />', false)
+            ->assertSee('<link rel="alternate" hreflang="x-default" href="'.url('/about').'" />', false)
+            ->assertSee('<link rel="canonical" href="'.url('/de/about').'" />', false);
     }
 
     public function test_prices_follow_the_language()

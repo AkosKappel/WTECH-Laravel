@@ -17,6 +17,7 @@ class WishlistAlert extends Notification implements ShouldQueue
     use Queueable;
 
     const BACK_IN_STOCK = 'back_in_stock';
+
     const PRICE_DROP = 'price_drop';
 
     private array $data;

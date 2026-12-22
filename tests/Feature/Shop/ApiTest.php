@@ -29,7 +29,7 @@ class ApiTest extends TestCase
     {
         $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X']);
 
-        $this->get('/api/smartphones/' . $phone->id)
+        $this->get('/api/smartphones/'.$phone->id)
             ->assertOk()
             ->assertJsonPath('data.url', route('details', $phone));
 

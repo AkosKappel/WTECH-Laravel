@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Brand;
 use App\Models\Color;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 class SmartphoneFactory extends Factory
 {
@@ -16,7 +16,7 @@ class SmartphoneFactory extends Factory
     public function definition()
     {
         return [
-            'name' => 'Testphone ' . $this->faker->unique()->numerify('####'),
+            'name' => 'Testphone '.$this->faker->unique()->numerify('####'),
             'price' => $this->faker->randomFloat(2, 100, 1500),
             'quantity' => 10,
             'brand_id' => Brand::factory(),

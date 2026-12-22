@@ -2,27 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\Cart;
 use App\Models\DiscountCode;
-use App\Support\Address;
+use App\Models\Order;
 use App\Models\Smartphone;
 use App\Models\User;
-use App\Models\Order;
 use App\Notifications\OrderStatusChanged;
-use App\Facades\Cart;
+use App\Support\Address;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
     const DELIVERY_METHODS = ['Courier Delivery', 'Personal Pickup', 'Post Office Delivery', 'Parcel Locker'];
+
     const PAYMENT_METHODS = ['Cash on Delivery', 'Bank Transfer', 'Credit Card', 'Apple Pay', 'Google Pay'];
 
     /**
@@ -68,7 +69,6 @@ class OrderController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
      * @return Application|RedirectResponse|Redirector
      */
     public function addressStore(Request $request)
@@ -79,7 +79,7 @@ class OrderController extends Controller
             // a guest may reuse the e-mail of an earlier guest order, but not of a registered account
             $emailValidation = ['required', 'email', 'max:255', Rule::unique('users')->whereNotNull('password')];
         }
-        $request->session()->put('showCreateAccount', !Auth::check());
+        $request->session()->put('showCreateAccount', ! Auth::check());
 
         $request->validate(Address::rules(true) + ['email' => $emailValidation], Address::messages() + [
             'email.unique' => Auth::check()
@@ -118,20 +118,19 @@ class OrderController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
      * @return Application|RedirectResponse|Response|Redirector
      */
     public function deliveryStore(Request $request)
     {
         $request->validate(['transport' => ['required', Rule::in(self::DELIVERY_METHODS)]]);
         $request->session()->put('delivery', $request->transport);
+
         return redirect()->route('payment');
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
      * @return Application|RedirectResponse|Response|Redirector
      */
     public function paymentStore(Request $request)
@@ -142,10 +141,10 @@ class OrderController extends Controller
         if (Cart::count() == 0) {
             return redirect()->route('cart')->withErrors(['cart' => __('Your cart is empty.')]);
         }
-        if (!Auth::check() && !$request->session()->has('email')) {
+        if (! Auth::check() && ! $request->session()->has('email')) {
             return redirect()->route('address');
         }
-        if (!$request->session()->has('delivery')) {
+        if (! $request->session()->has('delivery')) {
             return redirect()->route('delivery');
         }
 
@@ -166,10 +165,12 @@ class OrderController extends Controller
                 $smartphone = $smartphones->get($id);
                 if (is_null($smartphone)) {
                     $stockError = __('A product in your cart is no longer available. Please remove it.');
+
                     return null;
                 }
                 if ($smartphone->quantity < $count) {
                     $stockError = __('Only :count × :name left in stock. Please update your cart.', ['count' => (int) $smartphone->quantity, 'name' => $smartphone->name]);
+
                     return null;
                 }
                 $total += $smartphone->current_price * $count;
@@ -224,7 +225,7 @@ class OrderController extends Controller
             return $order;
         });
 
-        if (!is_null($stockError)) {
+        if (! is_null($stockError)) {
             return redirect()->route('cart')->withErrors(['cart' => $stockError]);
         }
 
@@ -235,16 +236,16 @@ class OrderController extends Controller
         $request->session()->put('lastOrderId', $order->id);
 
         // only the password-less guest who just ordered may set a password afterwards
-        if (!Auth::check() && $request->create_account && is_null($order->user->password)) {
+        if (! Auth::check() && $request->create_account && is_null($order->user->password)) {
             $request->session()->put('finishRegisterUserId', $order->user_id);
         }
+
         return redirect()->route('order.complete');
     }
 
     /**
      * Show the confirmation of the order placed in this session.
      *
-     * @param Request $request
      * @return Application|Factory|View|RedirectResponse
      */
     public function complete(Request $request)
@@ -288,7 +289,7 @@ class OrderController extends Controller
     public function cancel(Request $request, Order $order)
     {
         abort_unless($order->user_id === $request->user()->id, 404);
-        if (!$order->changeStatus(Order::CANCELLED, Order::CUSTOMER_CANCELLABLE)) {
+        if (! $order->changeStatus(Order::CANCELLED, Order::CUSTOMER_CANCELLABLE)) {
             return back()->withErrors(['status' => __('Order :number can no longer be cancelled.', ['number' => $order->number])]);
         }
 
@@ -313,7 +314,7 @@ class OrderController extends Controller
     public function updateStatus(Request $request, Order $order)
     {
         $request->validate(['status' => ['required', Rule::in(Order::STATUSES)]]);
-        if (!$order->changeStatus($request->status)) {
+        if (! $order->changeStatus($request->status)) {
             return back()->withErrors(['status' => __('Order :number can\'t change from ":from" to ":to".', [
                 'number' => $order->number,
                 'from' => Order::statusLabel($order->status),

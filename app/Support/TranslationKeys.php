@@ -54,7 +54,7 @@ class TranslationKeys
                         continue;
                     }
                     $line = substr_count($contents, "\n", 0, $match[0][1]) + 1;
-                    $keys[$key][] = str_replace(base_path() . '/', '', $file->getPathname()) . ':' . $line;
+                    $keys[$key][] = str_replace(base_path().'/', '', $file->getPathname()).':'.$line;
                 }
             }
         }

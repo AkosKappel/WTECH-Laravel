@@ -101,7 +101,7 @@ class OrderLifecycleTest extends TestCase
 
         $this->actingAs($order->user)->get(route('notifications'))
             ->assertOk()
-            ->assertSee('Your order ' . $order->number . ' is now "Shipped".')
+            ->assertSee('Your order '.$order->number.' is now "Shipped".')
             ->assertSee(route('orders.show', $order));
     }
 

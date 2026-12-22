@@ -129,9 +129,9 @@ class AdminProductsTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('smartphones.edit', $phone))
             ->assertOk()
-            ->assertSee('name="brand" value="' . e($phone->brand->name) . '" class="sr-only" checked', false)
-            ->assertSee('name="color" value="' . e($phone->color->name_en) . '" class="sr-only" checked', false)
-            ->assertSee('name="remove_images[]" value="' . $phone->images->first()->id . '"', false);
+            ->assertSee('name="brand" value="'.e($phone->brand->name).'" class="sr-only" checked', false)
+            ->assertSee('name="color" value="'.e($phone->color->name_en).'" class="sr-only" checked', false)
+            ->assertSee('name="remove_images[]" value="'.$phone->images->first()->id.'"', false);
     }
 
     public function test_admin_can_remove_an_uploaded_image_on_update()

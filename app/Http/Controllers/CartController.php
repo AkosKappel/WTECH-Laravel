@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\Cart;
 use App\Models\DiscountCode;
 use App\Models\Smartphone;
-use App\Facades\Cart;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +35,6 @@ class CartController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
      * @return Application|RedirectResponse|Redirector
      */
     public function store(Request $request)
@@ -61,7 +60,6 @@ class CartController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param Request $request
      * @return Application|RedirectResponse|Response|Redirector
      */
     public function update(Request $request, $rowId)
@@ -82,11 +80,12 @@ class CartController extends Controller
                 'qty' => $item->qty,
                 'itemTotal' => formattedPrice($item->total()),
                 'subtotal' => formattedPrice(Cart::total()),
-                'discount' => '−' . formattedPrice(Cart::discount()),
+                'discount' => '−'.formattedPrice(Cart::discount()),
                 'total' => formattedPrice(Cart::grandTotal()),
                 'count' => Cart::count(),
             ]);
         }
+
         return redirect()->route('cart');
     }
 
@@ -98,6 +97,7 @@ class CartController extends Controller
     public function destroy($id)
     {
         Cart::remove($id);
+
         return back()->with('success_message', __('Product was removed from cart!'));
     }
 

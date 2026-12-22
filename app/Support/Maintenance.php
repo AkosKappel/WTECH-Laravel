@@ -29,7 +29,7 @@ class Maintenance
     public static function plan()
     {
         $data = File::exists(self::path()) ? json_decode(File::get(self::path()), true) : null;
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             return null;
         }
 

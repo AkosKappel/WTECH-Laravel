@@ -20,7 +20,7 @@ class ImageThumbnails extends Command
     {
         $created = 0;
         foreach (Image::all() as $image) {
-            if (!$this->option('force') && File::exists(public_path($image->thumbnailPath()))) {
+            if (! $this->option('force') && File::exists(public_path($image->thumbnailPath()))) {
                 continue;
             }
             $created += $image->createThumbnail() ? 1 : 0;

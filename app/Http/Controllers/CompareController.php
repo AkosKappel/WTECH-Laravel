@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 class CompareController extends Controller
 {
     const SESSION_KEY = 'compare';
+
     const MAX = 4;
 
     public function index(Request $request)

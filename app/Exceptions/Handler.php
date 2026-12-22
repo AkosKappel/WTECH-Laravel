@@ -53,7 +53,7 @@ class Handler extends ExceptionHandler
 
     public function reference()
     {
-        return $this->reference ?? ($this->reference = 'ERR-' . strtoupper(bin2hex(random_bytes(3))));
+        return $this->reference ?? ($this->reference = 'ERR-'.strtoupper(bin2hex(random_bytes(3))));
     }
 
     /**
@@ -112,9 +112,9 @@ class Handler extends ExceptionHandler
      */
     protected function getHttpExceptionView(HttpExceptionInterface $e)
     {
-        $view = 'errors::' . $e->getStatusCode();
+        $view = 'errors::'.$e->getStatusCode();
 
-        return view()->exists($view) ? $view : 'errors::' . ($e->getStatusCode() >= 500 ? '5xx' : '4xx');
+        return view()->exists($view) ? $view : 'errors::'.($e->getStatusCode() >= 500 ? '5xx' : '4xx');
     }
 
     /**
@@ -139,7 +139,7 @@ class Handler extends ExceptionHandler
     private function plainErrorPage(Throwable $renderError, ?HttpExceptionInterface $e = null)
     {
         try {
-            logger()->error('The error page could not be rendered: ' . $renderError->getMessage(), [
+            logger()->error('The error page could not be rendered: '.$renderError->getMessage(), [
                 'reference' => $this->reference(),
                 'exception' => $renderError,
             ]);

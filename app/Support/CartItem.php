@@ -48,7 +48,7 @@ class CartItem
     public static function fromArray(array $data): self
     {
         foreach (self::KEYS as $key) {
-            if (!array_key_exists($key, $data)) {
+            if (! array_key_exists($key, $data)) {
                 throw new InvalidArgumentException("Cart line without '{$key}'.");
             }
         }

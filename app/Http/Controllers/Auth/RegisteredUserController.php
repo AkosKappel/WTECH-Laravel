@@ -28,7 +28,6 @@ class RegisteredUserController extends Controller
     /**
      * Handle an incoming registration request.
      *
-     * @param Request $request
      * @return RedirectResponse
      *
      * @throws ValidationException
@@ -38,7 +37,7 @@ class RegisteredUserController extends Controller
         $emailValidation = ['required', 'string', 'email', 'max:255'];
 
         $potentialUser = User::firstWhere('email', $request->email);
-        if (!is_null($potentialUser) && !is_null($potentialUser->password)) {
+        if (! is_null($potentialUser) && ! is_null($potentialUser->password)) {
             array_push($emailValidation, 'unique:users');
         }
 
@@ -47,7 +46,7 @@ class RegisteredUserController extends Controller
             'password' => ['required', Rules\Password::defaults()],
         ]);
 
-        if (!is_null($potentialUser) && is_null($potentialUser->password)) {
+        if (! is_null($potentialUser) && is_null($potentialUser->password)) {
             $potentialUser->update([
                 'password' => Hash::make($request->password),
             ]);
@@ -58,7 +57,6 @@ class RegisteredUserController extends Controller
                 'password' => Hash::make($request->password),
             ]);
         }
-
 
         event(new Registered($user));
 
@@ -77,7 +75,7 @@ class RegisteredUserController extends Controller
     {
         // set by OrderController@paymentStore for the guest who just ordered
         $user = User::find($request->session()->get('finishRegisterUserId'));
-        if (is_null($user) || !is_null($user->password)) {
+        if (is_null($user) || ! is_null($user->password)) {
             abort(403);
         }
 
@@ -87,7 +85,7 @@ class RegisteredUserController extends Controller
 
         $request->session()->forget('finishRegisterUserId');
         $user->update([
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($request->password),
         ]);
 
         event(new Registered($user));

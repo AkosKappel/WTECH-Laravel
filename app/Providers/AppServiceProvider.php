@@ -59,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
 
         // product saves by demo admins (uploads included); the real admin is not limited
         RateLimiter::for('demo-admin-writes', fn (Request $request) => $request->user()?->isDemoAdmin()
-            ? Limit::perHour(20)->by('demo-admin:' . $request->user()->id)
+            ? Limit::perHour(20)->by('demo-admin:'.$request->user()->id)
             : Limit::none());
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));

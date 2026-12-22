@@ -23,13 +23,13 @@ class LocalizeUrl
         if (in_array($segments[0], $prefixed, true)) {
             $locale = $segments[0];
             $uri = $request->server->get('REQUEST_URI');
-            $request->server->set('REQUEST_URI', preg_replace('#^/' . $locale . '(?=/|\?|$)#', '', $uri) ?: '/');
+            $request->server->set('REQUEST_URI', preg_replace('#^/'.$locale.'(?=/|\?|$)#', '', $uri) ?: '/');
             // re-read the path from the changed REQUEST_URI
             $request->initialize($request->query->all(), $request->request->all(), $request->attributes->all(),
                 $request->cookies->all(), $request->files->all(), $request->server->all(), $request->getContent());
             $request->attributes->set(self::ATTRIBUTE, $locale);
 
-            URL::formatPathUsing(fn ($path) => '/' . $locale . ($path === '/' ? '' : $path));
+            URL::formatPathUsing(fn ($path) => '/'.$locale.($path === '/' ? '' : $path));
         }
 
         return $next($request);

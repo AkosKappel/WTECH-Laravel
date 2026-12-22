@@ -23,9 +23,7 @@ class ErrorDiagnostics
     const CONTEXT_LINES = 6;
 
     /**
-     * @param Throwable $e
-     * @param Request $request
-     * @param string $reference
+     * @param  string  $reference
      * @return array
      */
     public static function from(Throwable $e, Request $request, $reference)
@@ -63,12 +61,12 @@ class ErrorDiagnostics
             $frames[] = [
                 'file' => $frame['file'] ?? null,
                 'line' => $frame['line'] ?? null,
-                'call' => ($frame['class'] ?? '') . ($frame['type'] ?? '') . $frame['function'] . '()',
+                'call' => ($frame['class'] ?? '').($frame['type'] ?? '').$frame['function'].'()',
             ];
         }
 
         $frames = array_map(function ($frame) {
-            $vendor = $frame['file'] === null || Str::contains($frame['file'], DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR);
+            $vendor = $frame['file'] === null || Str::contains($frame['file'], DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR);
 
             return $frame + [
                 'path' => $frame['file'] ? self::relative($frame['file']) : '[internal]',
@@ -95,7 +93,7 @@ class ErrorDiagnostics
         $input = self::redact($request->except(array_keys($request->allFiles())));
         foreach ($request->allFiles() as $name => $files) {
             $input[$name] = collect(is_array($files) ? $files : [$files])->map(function ($file) {
-                return $file instanceof UploadedFile ? $file->getClientOriginalName() . ' (' . $file->getSize() . ' B)' : '[file]';
+                return $file instanceof UploadedFile ? $file->getClientOriginalName().' ('.$file->getSize().' B)' : '[file]';
             })->implode(', ');
         }
 
@@ -110,7 +108,7 @@ class ErrorDiagnostics
                 'URL' => self::redactUrl($request->fullUrl()),
                 'Route' => $route ? ($route->getName() ?? $route->uri()) : null,
                 'Action' => $route ? $route->getActionName() : null,
-                'User' => $user ? '#' . $user->id . ' ' . $user->email . ($user->role ? ' (' . $user->role . ')' : '') : __('Guest'),
+                'User' => $user ? '#'.$user->id.' '.$user->email.($user->role ? ' ('.$user->role.')' : '') : __('Guest'),
                 'IP' => $request->ip(),
                 'User agent' => $request->userAgent(),
                 'Referer' => $request->headers->get('referer'),
@@ -126,7 +124,7 @@ class ErrorDiagnostics
      */
     private static function code($file, $line)
     {
-        if (!$file || !$line || !is_file($file) || !is_readable($file) || !Str::startsWith(realpath($file), base_path())) {
+        if (! $file || ! $line || ! is_file($file) || ! is_readable($file) || ! Str::startsWith(realpath($file), base_path())) {
             return [];
         }
 
@@ -162,7 +160,7 @@ class ErrorDiagnostics
     private static function redactUrl($url)
     {
         return preg_replace_callback('/([?&])([^=&]+)=([^&]*)/', function ($m) {
-            return $m[1] . $m[2] . '=' . (preg_match(self::SECRET, urldecode($m[2])) ? self::REDACTED : $m[3]);
+            return $m[1].$m[2].'='.(preg_match(self::SECRET, urldecode($m[2])) ? self::REDACTED : $m[3]);
         }, $url);
     }
 
@@ -176,18 +174,18 @@ class ErrorDiagnostics
      */
     private static function report(array $diagnostics)
     {
-        $lines = [$diagnostics['reference'] . '  ' . $diagnostics['time']];
+        $lines = [$diagnostics['reference'].'  '.$diagnostics['time']];
         foreach ($diagnostics['request']['summary'] as $name => $value) {
             if (in_array($name, ['Method', 'URL', 'Route', 'User'], true)) {
-                $lines[] = $name . ': ' . $value;
+                $lines[] = $name.': '.$value;
             }
         }
         foreach ($diagnostics['exceptions'] as $i => $exception) {
             $lines[] = '';
-            $lines[] = ($i > 0 ? 'Caused by: ' : '') . $exception['class'] . ': ' . $exception['message'];
-            $lines[] = '  at ' . $exception['path'] . ':' . $exception['line'];
+            $lines[] = ($i > 0 ? 'Caused by: ' : '').$exception['class'].': '.$exception['message'];
+            $lines[] = '  at '.$exception['path'].':'.$exception['line'];
             foreach (array_slice($exception['frames'], 1, 15) as $frame) {
-                $lines[] = '  ' . ($frame['call'] ?? '') . ' ' . $frame['path'] . ($frame['line'] ? ':' . $frame['line'] : '');
+                $lines[] = '  '.($frame['call'] ?? '').' '.$frame['path'].($frame['line'] ? ':'.$frame['line'] : '');
             }
         }
         $lines[] = '';

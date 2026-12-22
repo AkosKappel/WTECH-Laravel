@@ -13,9 +13,7 @@ use Throwable;
  */
 class TranslationOverrideLoader implements Loader
 {
-    public function __construct(private Loader $files)
-    {
-    }
+    public function __construct(private Loader $files) {}
 
     public static function cacheKey($locale)
     {

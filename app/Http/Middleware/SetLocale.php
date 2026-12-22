@@ -19,8 +19,6 @@ class SetLocale
      * chose another language (cookie), or whose browser prefers one, is sent from an
      * English page to the same page in that language.
      *
-     * @param Request $request
-     * @param Closure $next
      * @return mixed
      */
     public function handle(Request $request, Closure $next)
@@ -57,7 +55,7 @@ class SetLocale
      */
     private function isPageView(Request $request)
     {
-        return $request->isMethod('GET') && !$request->expectsJson() && !$request->ajax()
-            && !$request->header('X-Catalog-Partial');
+        return $request->isMethod('GET') && ! $request->expectsJson() && ! $request->ajax()
+            && ! $request->header('X-Catalog-Partial');
     }
 }

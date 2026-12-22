@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-
-use App\Models\Smartphone;
+use App\Http\Middleware\SetLocale;
 use App\Models\Brand;
+use App\Models\Smartphone;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class ShopController extends Controller
 {
@@ -32,8 +32,7 @@ class ShopController extends Controller
      * Hide the demo notice for a year. Fallback for browsers without JavaScript;
      * with JavaScript the cookie is set directly in the browser.
      *
-     * @param Request $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function dismissDemoNotice(Request $request)
     {
@@ -43,9 +42,8 @@ class ShopController extends Controller
     /**
      * Remember the visitor's language for a year and go to the same page in that language.
      *
-     * @param Request $request
-     * @param string $locale
-     * @return \Illuminate\Http\RedirectResponse
+     * @param  string  $locale
+     * @return RedirectResponse
      */
     public function switchLocale(Request $request, $locale)
     {
@@ -53,7 +51,7 @@ class ShopController extends Controller
 
         // url()->previous() is this site's page the switch was used on (or the homepage)
         return redirect(localizedUrl($locale, url()->previous(route('home'))))
-            ->withCookie(cookie(\App\Http\Middleware\SetLocale::COOKIE, $locale, 60 * 24 * 365));
+            ->withCookie(cookie(SetLocale::COOKIE, $locale, 60 * 24 * 365));
     }
 
     /**

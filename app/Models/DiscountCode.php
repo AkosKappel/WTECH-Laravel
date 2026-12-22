@@ -40,7 +40,7 @@ class DiscountCode extends Model
      */
     public function problem(float $subtotal, ?User $user = null): ?string
     {
-        if (!$this->active || ($this->expires_at && $this->expires_at->isPast())) {
+        if (! $this->active || ($this->expires_at && $this->expires_at->isPast())) {
             return __('This code has expired.');
         }
         if ($this->usage_limit !== null && $this->used_count >= $this->usage_limit) {
@@ -70,6 +70,6 @@ class DiscountCode extends Model
     /** Short description, e.g. "10 %" or "€20.00". */
     public function getLabelAttribute()
     {
-        return $this->type === 'percent' ? localizedNumber($this->value) . ' %' : formattedPrice($this->value);
+        return $this->type === 'percent' ? localizedNumber($this->value).' %' : formattedPrice($this->value);
     }
 }

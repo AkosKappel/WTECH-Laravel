@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Shop;
 
+use App\Facades\Cart;
 use App\Models\Order;
 use App\Models\Smartphone;
 use App\Models\User;
-use App\Facades\Cart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;

@@ -7,6 +7,7 @@ use App\Models\Smartphone;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class CartLoginTest extends TestCase
@@ -111,11 +112,11 @@ class CartLoginTest extends TestCase
     {
         // what hardevine/shoppingcart left in the session: a collection holding an object of a
         // class that no longer exists (it unserializes to __PHP_Incomplete_Class)
-        $payload = 'O:29:"Illuminate\\Support\\Collection":2:{s:8:"' . "\0*\0" . 'items";a:1:{s:3:"abc";'
-            . 'O:32:"Gloudemans\\Shoppingcart\\CartItem":1:{s:5:"rowId";s:3:"abc";}}'
-            . 's:28:"' . "\0*\0" . 'escapeWhenCastingToString";b:0;}';
+        $payload = 'O:29:"Illuminate\\Support\\Collection":2:{s:8:"'."\0*\0".'items";a:1:{s:3:"abc";'
+            .'O:32:"Gloudemans\\Shoppingcart\\CartItem":1:{s:5:"rowId";s:3:"abc";}}'
+            .'s:28:"'."\0*\0".'escapeWhenCastingToString";b:0;}';
         $old = unserialize($payload);
-        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $old);
+        $this->assertInstanceOf(Collection::class, $old);
         $phone = Smartphone::factory()->create();
 
         $this->withSession(['cart' => ['default' => $old]])->get('/cart')->assertOk();

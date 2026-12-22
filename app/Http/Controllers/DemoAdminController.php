@@ -18,7 +18,7 @@ class DemoAdminController extends Controller
         $user = new User([
             'first_name' => 'Demo',
             'last_name' => 'Admin',
-            'email' => 'demo-' . Str::lower(Str::random(10)) . '@demo.invalid',
+            'email' => 'demo-'.Str::lower(Str::random(10)).'@demo.invalid',
             'password' => bcrypt(Str::random(40)),
         ]);
         $user->forceFill(['role' => User::ROLE_DEMO_ADMIN])->save();

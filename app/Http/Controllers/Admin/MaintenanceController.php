@@ -24,7 +24,7 @@ class MaintenanceController extends Controller
         $request->validate([
             'message' => 'nullable|string|max:300',
             'starts_at' => 'nullable|date',
-            'ends_at' => 'nullable|date' . ($request->filled('starts_at') ? '|after:starts_at' : ''),
+            'ends_at' => 'nullable|date'.($request->filled('starts_at') ? '|after:starts_at' : ''),
         ]);
         $time = fn ($value) => filled($value) ? Carbon::parse($value, config('demo.reset.timezone')) : null;
         Maintenance::savePlan($request->message, $time($request->starts_at), $time($request->ends_at));

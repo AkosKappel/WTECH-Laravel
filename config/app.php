@@ -1,5 +1,6 @@
 <?php
 
+use App\Facades\Cart;
 use Illuminate\Support\Facades\Facade;
 
 return [
@@ -153,7 +154,7 @@ return [
     */
 
     'aliases' => Facade::defaultAliases()->merge([
-        'Cart' => App\Facades\Cart::class,
+        'Cart' => Cart::class,
     ])->toArray(),
 
 ];

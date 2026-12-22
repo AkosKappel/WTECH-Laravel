@@ -25,26 +25,31 @@ class ShopMaintenance extends Command
         switch ($this->argument('action')) {
             case 'plan':
                 Maintenance::savePlan($this->option('message'), $time($this->option('from')), $time($this->option('until')));
-                $this->info('Maintenance planned; the banner shows up to ' . Maintenance::NOTICE_HOURS . ' hours before the start.');
+                $this->info('Maintenance planned; the banner shows up to '.Maintenance::NOTICE_HOURS.' hours before the start.');
+
                 return 0;
             case 'on':
                 if ($this->option('message') || $this->option('until')) {
                     Maintenance::savePlan($this->option('message'), now(), $time($this->option('until')));
                 }
                 $secret = Maintenance::start();
-                $this->info('The shop is down. Bypass: ' . url($secret));
+                $this->info('The shop is down. Bypass: '.url($secret));
+
                 return 0;
             case 'off':
                 Maintenance::stop();
                 $this->info('The shop is up again.');
+
                 return 0;
             case 'status':
                 $plan = Maintenance::plan();
-                $this->line((Maintenance::isDown() ? 'Down' : 'Up') . ($plan ? ', plan: ' . json_encode($plan) : ', no plan'));
+                $this->line((Maintenance::isDown() ? 'Down' : 'Up').($plan ? ', plan: '.json_encode($plan) : ', no plan'));
+
                 return 0;
         }
 
         $this->error('Unknown action; use plan, on, off or status.');
+
         return 1;
     }
 }

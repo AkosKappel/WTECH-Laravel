@@ -23,20 +23,19 @@ class Image extends Model
 
     /** Uploads are scaled down to this size (longest side); thumbnails for cards and lists to THUMB_WIDTH. */
     const MAX_SIZE = 1600;
+
     const THUMB_WIDTH = 480;
 
     protected $fillable = ['name', 'source', 'smartphone_id'];
 
     public function smartphone()
     {
-        return $this->belongsTo(\App\Models\Smartphone::class);
+        return $this->belongsTo(Smartphone::class);
     }
 
     /**
      * Save an uploaded image for a phone. It is re-encoded, so only the image data is kept.
      *
-     * @param UploadedFile $file
-     * @param Smartphone $smartphone
      * @return static
      */
     public static function storeUpload(UploadedFile $file, Smartphone $smartphone)
@@ -44,14 +43,14 @@ class Image extends Model
         $directory = public_path(self::UPLOAD_DIR);
         File::ensureDirectoryExists($directory);
 
-        $name = 'smartphone-' . $smartphone->id . '-' . Str::lower(Str::random(12)) . '.' . $file->extension();
+        $name = 'smartphone-'.$smartphone->id.'-'.Str::lower(Str::random(12)).'.'.$file->extension();
         // re-encoding drops anything that isn't image data; quality 90 as with Intervention Image 2
         ImageManager::usingDriver(GdDriver::class)->decodePath($file->getRealPath())->scaleDown(self::MAX_SIZE, self::MAX_SIZE)
-            ->save($directory . '/' . $name, quality: 90);
+            ->save($directory.'/'.$name, quality: 90);
 
         $image = static::create([
             'name' => $smartphone->name,
-            'source' => '/' . self::UPLOAD_DIR . '/' . $name,
+            'source' => '/'.self::UPLOAD_DIR.'/'.$name,
             'smartphone_id' => $smartphone->id,
         ]);
         $image->createThumbnail();
@@ -66,7 +65,7 @@ class Image extends Model
     {
         $source = ltrim($this->source, '/');
 
-        return dirname($source) . '/thumbs/' . pathinfo($source, PATHINFO_FILENAME) . '.webp';
+        return dirname($source).'/thumbs/'.pathinfo($source, PATHINFO_FILENAME).'.webp';
     }
 
     /**
@@ -75,7 +74,7 @@ class Image extends Model
     public function createThumbnail()
     {
         $original = public_path(ltrim($this->source, '/'));
-        if ($this->isIllustration() || !File::exists($original)) {
+        if ($this->isIllustration() || ! File::exists($original)) {
             return false;
         }
 
@@ -121,7 +120,7 @@ class Image extends Model
 
     public function isUpload()
     {
-        return Str::startsWith(ltrim($this->source, '/'), self::UPLOAD_DIR . '/');
+        return Str::startsWith(ltrim($this->source, '/'), self::UPLOAD_DIR.'/');
     }
 
     /**

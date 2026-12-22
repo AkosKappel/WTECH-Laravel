@@ -69,8 +69,8 @@ class TranslationController extends Controller
         $warnings = [];
         preg_match_all('/:([a-z_]+)/i', $key, $placeholders);
         foreach (array_unique($placeholders[1]) as $placeholder) {
-            if (!str_contains($value, ':' . $placeholder)) {
-                $warnings[] = __('Missing placeholder :placeholder', ['placeholder' => ':' . $placeholder]);
+            if (! str_contains($value, ':'.$placeholder)) {
+                $warnings[] = __('Missing placeholder :placeholder', ['placeholder' => ':'.$placeholder]);
             }
         }
         if (str_contains($key, '|') !== str_contains($value, '|')) {
@@ -92,7 +92,7 @@ class TranslationController extends Controller
 
         $filtered = $rows->filter(function ($row) use ($filter, $search) {
             $values = collect($row['values']);
-            if ($search !== '' && !str_contains(mb_strtolower($row['key'] . ' ' . $values->pluck('value')->implode(' ')), mb_strtolower($search))) {
+            if ($search !== '' && ! str_contains(mb_strtolower($row['key'].' '.$values->pluck('value')->implode(' ')), mb_strtolower($search))) {
                 return false;
             }
 
@@ -171,7 +171,7 @@ class TranslationController extends Controller
             'file' => 'required|file|mimetypes:application/json,text/plain|max:1024',
         ]);
         $lines = json_decode($request->file('file')->get(), true);
-        if (!is_array($lines)) {
+        if (! is_array($lines)) {
             return back()->withErrors(['file' => __('The file is not a valid JSON object.')]);
         }
 
@@ -179,7 +179,7 @@ class TranslationController extends Controller
         $file = $this->fileLines($request->locale);
         $count = 0;
         foreach ($lines as $key => $value) {
-            if (!array_key_exists($key, $known) || !is_string($value) || $value === '' || $value === ($file[$key] ?? null)) {
+            if (! array_key_exists($key, $known) || ! is_string($value) || $value === '' || $value === ($file[$key] ?? null)) {
                 continue;
             }
             DB::table('translations')->updateOrInsert(

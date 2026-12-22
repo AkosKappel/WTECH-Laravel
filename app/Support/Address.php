@@ -38,15 +38,15 @@ class Address
     }
 
     /**
-     * @param bool $required checkout needs everything; on the profile every field is optional
+     * @param  bool  $required  checkout needs everything; on the profile every field is optional
      */
     public static function rules($required)
     {
         $presence = $required ? 'required' : 'nullable';
 
         return [
-            'first_name' => [$presence, 'string', 'max:100', 'regex:' . self::NAME_PATTERN],
-            'last_name' => [$presence, 'string', 'max:100', 'regex:' . self::NAME_PATTERN],
+            'first_name' => [$presence, 'string', 'max:100', 'regex:'.self::NAME_PATTERN],
+            'last_name' => [$presence, 'string', 'max:100', 'regex:'.self::NAME_PATTERN],
             // digits with the usual separators; 7 to 15 digits as in the international (E.164) format
             'phone_number' => [$presence, 'string', 'max:25', 'regex:/^\+?[0-9][0-9 ()\/.\-]*$/', function ($attribute, $value, $fail) {
                 $digits = strlen(preg_replace('/\D/', '', (string) $value));

@@ -2,21 +2,20 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Brand;
 use App\Models\Color;
 use App\Models\Image;
 use App\Models\Smartphone;
 use App\Support\CatalogFilters;
-use App\Models\User;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 
 class SmartphoneController extends Controller
 {
@@ -64,8 +63,7 @@ class SmartphoneController extends Controller
     /**
      * Search suggestions for the header search box.
      *
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function suggest(Request $request)
     {
@@ -116,7 +114,7 @@ class SmartphoneController extends Controller
 
         $smartphones = Smartphone::query()
             ->with(['images', 'brand'])
-            ->when($q !== '', fn ($query) => $query->whereRaw('smartphones.name ilike ?', ['%' . addcslashes($q, '%_\\') . '%']))
+            ->when($q !== '', fn ($query) => $query->whereRaw('smartphones.name ilike ?', ['%'.addcslashes($q, '%_\\').'%']))
             ->orderBy($column, $direction)
             ->orderBy('id')
             ->paginate(15)
@@ -141,7 +139,6 @@ class SmartphoneController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
      * @return Application|RedirectResponse|Redirector
      */
     public function store(Request $request)
@@ -176,7 +173,7 @@ class SmartphoneController extends Controller
             'thickness' => $request->thickness,
             'ram' => $request->ram,
             'color_id' => $color_id,
-            'brand_id' => $brand_id
+            'brand_id' => $brand_id,
         ]);
         if ($request->user()->isDemoAdmin()) {
             $smartphone->forceFill(['demo_owner_id' => $request->user()->id])->save();
@@ -192,7 +189,6 @@ class SmartphoneController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param Smartphone $smartphone
      * @return Application|Factory|View
      */
     public function show(Request $request, Smartphone $smartphone)
@@ -211,7 +207,6 @@ class SmartphoneController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param Smartphone $smartphone
      * @return Application|Factory|View|Response
      */
     public function edit(Smartphone $smartphone)
@@ -226,8 +221,6 @@ class SmartphoneController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param Request $request
-     * @param Smartphone $smartphone
      * @return Application|RedirectResponse|Response|Redirector
      */
     public function update(Request $request, Smartphone $smartphone)
@@ -272,15 +265,15 @@ class SmartphoneController extends Controller
             'thickness' => $request->thickness,
             'ram' => $request->ram,
             'color_id' => $color_id,
-            'brand_id' => $brand_id
+            'brand_id' => $brand_id,
         ]);
+
         return redirect()->route('admin')->with('success_message', __('Product :name was successfully updated!', ['name' => $smartphone->name]));
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param Smartphone $smartphone
      * @return RedirectResponse|Response
      */
     public function destroy(Request $request, Smartphone $smartphone)
@@ -289,13 +282,13 @@ class SmartphoneController extends Controller
             $image->deleteFile();
         }
         $smartphone->delete();
+
         return back()->with('success_message', __('Product :name was successfully deleted!', ['name' => $smartphone->name]));
     }
 
     /**
      * Non-English descriptions from the form, e.g. description_de → ['de' => ...].
      *
-     * @param Request $request
      * @return array
      */
     private function descriptionTranslations(Request $request)
@@ -315,7 +308,7 @@ class SmartphoneController extends Controller
      */
     private function saleFields(Request $request)
     {
-        $date = fn ($value) => filled($value) ? \Illuminate\Support\Carbon::parse($value, config('demo.reset.timezone')) : null;
+        $date = fn ($value) => filled($value) ? Carbon::parse($value, config('demo.reset.timezone')) : null;
 
         return [
             'sale_price' => filled($request->sale_price) ? $request->sale_price : null,
@@ -327,7 +320,6 @@ class SmartphoneController extends Controller
     /**
      * Validation rules shared by the create and edit forms.
      *
-     * @param Request $request
      * @return array
      */
     private function rules(Request $request)
@@ -358,7 +350,7 @@ class SmartphoneController extends Controller
             'brand' => 'nullable|exists:brands,name',
             // only real images, so nothing executable ends up in public/uploads
             'images' => $demo ? 'nullable|array|max:3' : 'nullable|array',
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:' . ($demo ? 2048 : 10240),
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:'.($demo ? 2048 : 10240),
             'remove_images' => 'nullable|array',
             'remove_images.*' => 'integer',
         ];

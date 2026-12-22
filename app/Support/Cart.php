@@ -17,8 +17,11 @@ use Throwable;
 class Cart
 {
     const SESSION_KEY = 'shop_cart';
+
     const DISCOUNT_KEY = 'discount_code';
+
     const TABLE = 'shoppingcarts';
+
     const INSTANCE = 'default';
 
     /** Session key of hardevine/shoppingcart ('cart.default'), dropped on the next change */
@@ -150,7 +153,7 @@ class Cart
     /**
      * Replace the cart's lines, e.g. to carry a guest's cart into a fresh session.
      *
-     * @param Collection<string, CartItem> $items
+     * @param  Collection<string, CartItem>  $items
      */
     public function fill(Collection $items): void
     {
@@ -175,6 +178,7 @@ class Cart
 
             if ($lines === []) {
                 $this->storedCart($identifier)->delete();
+
                 return;
             }
 
@@ -205,8 +209,8 @@ class Cart
     }
 
     /**
-     * @param Collection<string, CartItem> $content the current lines
-     * @param string|null $stored the saved cart as JSON
+     * @param  Collection<string, CartItem>  $content  the current lines
+     * @param  string|null  $stored  the saved cart as JSON
      * @return Collection<string, CartItem>
      */
     private function mergeStored(Collection $content, ?string $stored): Collection
@@ -216,8 +220,9 @@ class Cart
         }
 
         $lines = json_decode($stored, true);
-        if (!is_array($lines)) {
+        if (! is_array($lines)) {
             Log::warning('Ignored a stored cart that could not be read.');
+
             return $content;
         }
 

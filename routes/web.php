@@ -4,22 +4,22 @@ use App\Http\Controllers\Admin\DiscountCodeController;
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\TranslationController;
+use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CompareController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\WishlistController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\DemoAdminController;
-use App\Models\Smartphone;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SmartphoneController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\Auth\PasswordChangeController;
-use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\WishlistController;
+use App\Models\Smartphone;
 use Illuminate\Support\Facades\Route;
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
 
 // Homepage
 Route::get('/', [ShopController::class, 'index'])->name('home');
@@ -51,9 +51,9 @@ Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name
 
 Route::get('/passwordChange', [PasswordChangeController::class, 'create'])->middleware(['auth'])->name('passwordChange');
 Route::put('/passwordChange', [PasswordChangeController::class, 'update'])->middleware(['auth', 'throttle:login']);
-//Route::get('/passwordReset', function () {
+// Route::get('/passwordReset', function () {
 //    return view('layout/user/passwordReset');
-//});
+// });
 
 // Cart
 Route::get('/cart', [CartController::class, 'index'])->name('cart');

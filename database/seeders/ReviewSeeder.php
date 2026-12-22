@@ -74,13 +74,13 @@ class ReviewSeeder extends Seeder
     {
         $reviewers = collect(self::REVIEWERS)->map(fn ($name, $index) => User::create([
             'first_name' => $name,
-            'email' => 'reviewer-' . ($index + 1) . '@reviews.demo.invalid',
+            'email' => 'reviewer-'.($index + 1).'@reviews.demo.invalid',
         ]));
 
         $daysAgo = 2;
         foreach (self::REVIEWS as $phoneName => $reviews) {
             $phone = Smartphone::firstWhere('name', $phoneName);
-            if (!$phone) {
+            if (! $phone) {
                 continue;
             }
             foreach ($reviews as [$reviewer, $rating, $body]) {

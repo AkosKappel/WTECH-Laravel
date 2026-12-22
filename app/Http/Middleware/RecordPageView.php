@@ -24,8 +24,8 @@ class RecordPageView
     public function terminate(Request $request, $response)
     {
         $agent = (string) $request->userAgent();
-        if (!$request->isMethod('GET') || $response->getStatusCode() !== 200
-            || !Str::startsWith((string) $response->headers->get('Content-Type'), 'text/html')
+        if (! $request->isMethod('GET') || $response->getStatusCode() !== 200
+            || ! Str::startsWith((string) $response->headers->get('Content-Type'), 'text/html')
             || $request->header('X-Catalog-Partial') || $agent === '' || preg_match(self::BOTS, $agent)
             || $request->user()?->isAdmin()) {
             return;
@@ -36,12 +36,12 @@ class RecordPageView
             $smartphone = $request->route('smartphone');
 
             DB::table('page_views')->insert([
-                'path' => Str::limit('/' . ltrim($request->path(), '/'), 250, ''),
+                'path' => Str::limit('/'.ltrim($request->path(), '/'), 250, ''),
                 'smartphone_id' => $request->routeIs('details') && is_object($smartphone) ? $smartphone->id : null,
                 'referrer_host' => $referrer && $referrer !== $request->getHost() ? Str::limit($referrer, 250, '') : null,
                 'device' => self::device($agent),
                 'browser' => self::browser($agent),
-                'visitor' => substr(hash('sha256', now()->toDateString() . config('app.key') . $request->ip() . $agent), 0, 16),
+                'visitor' => substr(hash('sha256', now()->toDateString().config('app.key').$request->ip().$agent), 0, 16),
                 'created_at' => now(),
             ]);
         } catch (Throwable $e) {

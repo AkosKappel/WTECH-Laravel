@@ -26,6 +26,6 @@ class Color extends Model
 
     public function smartphones()
     {
-        return $this->hasMany(\App\Models\Smartphone::class);
+        return $this->hasMany(Smartphone::class);
     }
 }

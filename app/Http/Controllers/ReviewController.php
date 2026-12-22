@@ -23,7 +23,7 @@ class ReviewController extends Controller
             $data,
         );
 
-        return redirect(route('details', $smartphone) . '#reviews')->with('success_message', __('Thank you for your review!'));
+        return redirect(route('details', $smartphone).'#reviews')->with('success_message', __('Thank you for your review!'));
     }
 
     /**

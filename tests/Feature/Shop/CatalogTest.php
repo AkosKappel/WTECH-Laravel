@@ -81,7 +81,7 @@ class CatalogTest extends TestCase
         Smartphone::factory()->create(['name' => 'Beta Other']);
 
         $this->followingRedirects()
-            ->get('/smartphones?brand=' . Str::slug($wanted->brand->name))
+            ->get('/smartphones?brand='.Str::slug($wanted->brand->name))
             ->assertOk()
             ->assertSee('Alpha Wanted')
             ->assertDontSee('Beta Other');
@@ -114,8 +114,8 @@ class CatalogTest extends TestCase
     {
         $this->get('/smartphones')
             ->assertSee('Skip to content')
-            ->assertSee('<a href="' . route('smartphones') . '"  aria-current="page"', false)
-            ->assertDontSee('<a href="' . route('about') . '"  aria-current="page"', false);
+            ->assertSee('<a href="'.route('smartphones').'"  aria-current="page"', false)
+            ->assertDontSee('<a href="'.route('about').'"  aria-current="page"', false);
     }
 
     public function test_product_page_shows_the_phone()
@@ -128,12 +128,12 @@ class CatalogTest extends TestCase
     public function test_product_urls_carry_the_name_and_old_links_redirect()
     {
         $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X']);
-        $url = '/smartphones/' . $phone->id . '-nebula-phone-x';
+        $url = '/smartphones/'.$phone->id.'-nebula-phone-x';
 
         $this->assertSame(url($url), route('details', $phone));
         $this->get($url)->assertOk();
-        $this->get('/smartphones/' . $phone->id)->assertRedirect($url)->assertStatus(301);
-        $this->get('/smartphones/' . $phone->id . '-old-name')->assertRedirect($url);
+        $this->get('/smartphones/'.$phone->id)->assertRedirect($url)->assertStatus(301);
+        $this->get('/smartphones/'.$phone->id.'-old-name')->assertRedirect($url);
     }
 
     public function test_product_page_has_link_preview_tags()
@@ -145,7 +145,7 @@ class CatalogTest extends TestCase
         $this->get(route('details', $phone))
             ->assertSee('<meta property="og:title" content="Nebula Phone X | SmartTech" />', false)
             // social sites can't render SVG, so the first photo is used
-            ->assertSee('<meta property="og:image" content="' . asset('images/nebula.jpg') . '" />', false);
+            ->assertSee('<meta property="og:image" content="'.asset('images/nebula.jpg').'" />', false);
     }
 
     public function test_product_page_has_structured_data()
@@ -153,7 +153,7 @@ class CatalogTest extends TestCase
         $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X', 'price' => 1234.5, 'quantity' => 0]);
 
         $this->get(route('details', $phone))
-            ->assertSee('<link rel="canonical" href="' . route('details', $phone) . '" />', false)
+            ->assertSee('<link rel="canonical" href="'.route('details', $phone).'" />', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('"price":"1234.50"', false)
             ->assertSee('OutOfStock');
@@ -165,7 +165,7 @@ class CatalogTest extends TestCase
 
         $this->get('/smartphones?q=nebula')
             ->assertSee('<meta name="robots" content="noindex,follow" />', false)
-            ->assertSee('<link rel="canonical" href="' . route('smartphones') . '?q=nebula" />', false);
+            ->assertSee('<link rel="canonical" href="'.route('smartphones').'?q=nebula" />', false);
     }
 
     public function test_search_without_results_suggests_a_spelling()
@@ -173,7 +173,7 @@ class CatalogTest extends TestCase
         // no brand: a random factory brand name could lift the fuzzy score over the threshold
         Smartphone::factory()->create(['name' => 'Samsung Galaxy S24', 'brand_id' => null]);
 
-        $this->get('/smartphones?q=' . rawurlencode('samsnug galxy'))
+        $this->get('/smartphones?q='.rawurlencode('samsnug galxy'))
             ->assertSee('No results found')
             ->assertSee('?q=samsung%20galaxy', false);
     }
@@ -185,9 +185,9 @@ class CatalogTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml')
-            ->assertSee('<loc>' . route('about') . '</loc>', false)
-            ->assertSee('<loc>' . route('details', $phone) . '</loc>', false)
-            ->assertSee('<loc>' . url('/de/smartphones/' . $phone->getRouteKey()) . '</loc>', false);
+            ->assertSee('<loc>'.route('about').'</loc>', false)
+            ->assertSee('<loc>'.route('details', $phone).'</loc>', false)
+            ->assertSee('<loc>'.url('/de/smartphones/'.$phone->getRouteKey()).'</loc>', false);
     }
 
     public function test_unknown_product_url_suggests_similar_phones()

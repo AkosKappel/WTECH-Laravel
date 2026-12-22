@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Smartphone;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,7 +39,7 @@ class StatsController extends Controller
             'days' => $days,
             'totals' => ['views' => $days->sum('views'), 'visitors' => $days->sum('visitors'), 'today' => $days->last()['visitors']],
             'pages' => $top('path'),
-            'products' => $products->map(fn ($row) => (object) ['label' => $names[$row->label] ?? '#' . $row->label, 'count' => $row->count, 'id' => $row->label]),
+            'products' => $products->map(fn ($row) => (object) ['label' => $names[$row->label] ?? '#'.$row->label, 'count' => $row->count, 'id' => $row->label]),
             'referrers' => $top('referrer_host'),
             'devices' => $top('device', 3),
             'browsers' => $top('browser', 6),

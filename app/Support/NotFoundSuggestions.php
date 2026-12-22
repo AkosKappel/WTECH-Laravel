@@ -14,14 +14,13 @@ use Throwable;
 class NotFoundSuggestions
 {
     /**
-     * @param Request $request
      * @return array|null ['query' => string, 'matched' => bool, 'phones' => Collection, 'product' => bool], null on failure
      */
     public static function for(Request $request)
     {
         try {
             $segments = array_values(array_filter(explode('/', $request->path()), function ($segment) {
-                return !in_array(strtolower($segment), ['smartphones', 'smartphone', 'products', 'product'], true);
+                return ! in_array(strtolower($segment), ['smartphones', 'smartphone', 'products', 'product'], true);
             }));
             $query = trim(preg_replace('/\s+/', ' ', preg_replace('/[^\pL\pN]+/u', ' ', urldecode(implode(' ', $segments)))));
             $query = trim(preg_replace('/^\d+\s+/', '', $query)); // "42-google-pixel-8a" → "google pixel 8a"
@@ -29,12 +28,12 @@ class NotFoundSuggestions
 
             $phones = collect();
             if (mb_strlen($query) >= 3) {
-                $filters = new CatalogFilters();
+                $filters = new CatalogFilters;
                 $filters->q = $query;
                 $phones = $filters->applySort($filters->apply(Smartphone::query()))->with(['images', 'brand'])->limit(4)->get();
             }
             $matched = $phones->isNotEmpty();
-            if (!$matched) {
+            if (! $matched) {
                 $phones = Smartphone::with(['images', 'brand'])->where('quantity', '>', 0)->orderByDesc('id')->limit(4)->get();
             }
 

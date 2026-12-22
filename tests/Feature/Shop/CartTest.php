@@ -2,9 +2,10 @@
 
 namespace Tests\Feature\Shop;
 
+use App\Facades\Cart;
+use App\Models\Image;
 use App\Models\Smartphone;
 use App\Models\User;
-use App\Facades\Cart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -84,7 +85,7 @@ class CartTest extends TestCase
                 'qty' => 4,
                 'itemTotal' => formattedPrice(400),
                 'subtotal' => formattedPrice(450),
-                'discount' => '−' . formattedPrice(0),
+                'discount' => '−'.formattedPrice(0),
                 'total' => formattedPrice(450),
                 'count' => 5,
             ]);
@@ -156,7 +157,7 @@ class CartTest extends TestCase
 
     public function test_an_empty_cart_suggests_popular_phones_and_deals()
     {
-        Smartphone::factory()->has(\App\Models\Image::factory())->create(['name' => 'Nebula Phone X', 'price' => 500, 'sale_price' => 400]);
+        Smartphone::factory()->has(Image::factory())->create(['name' => 'Nebula Phone X', 'price' => 500, 'sale_price' => 400]);
 
         $this->get('/cart')->assertOk()
             ->assertSee('Your cart is empty.')

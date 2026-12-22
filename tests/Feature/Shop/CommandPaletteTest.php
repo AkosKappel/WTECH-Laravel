@@ -16,12 +16,12 @@ class CommandPaletteTest extends TestCase
             ->assertOk()
             ->assertSee('<dialog id="command-palette"', false)
             ->assertSee('role="combobox"', false)
-            ->assertSee('data-suggest-url="' . route('search.suggest') . '"', false)
-            ->assertSee('href="' . route('compare') . '"', false)
-            ->assertSee('href="' . route('login') . '"', false)
+            ->assertSee('data-suggest-url="'.route('search.suggest').'"', false)
+            ->assertSee('href="'.route('compare').'"', false)
+            ->assertSee('href="'.route('login').'"', false)
             ->assertSee('js/command-palette.js', false)
             ->assertDontSee('data-palette-item="Profile"', false)
-            ->assertDontSee('href="' . route('admin') . '"', false);
+            ->assertDontSee('href="'.route('admin').'"', false);
     }
 
     public function test_signed_in_customers_get_their_account_pages_but_no_admin_pages()
@@ -37,7 +37,7 @@ class CommandPaletteTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/about')
             ->assertSee('data-palette-item="Admin: Products"', false)
             ->assertSee('data-palette-item="Admin: Orders"', false)
-            ->assertSee('href="' . route('admin.maintenance') . '"', false);
+            ->assertSee('href="'.route('admin.maintenance').'"', false);
     }
 
     public function test_demo_admins_get_the_products_but_not_the_customer_data()

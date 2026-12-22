@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Brand extends Model
 {
@@ -13,7 +14,7 @@ class Brand extends Model
 
     public function smartphones()
     {
-        return $this->hasMany(\App\Models\Smartphone::class);
+        return $this->hasMany(Smartphone::class);
     }
 
     /**
@@ -24,7 +25,7 @@ class Brand extends Model
      */
     public function getLogoUrlAttribute()
     {
-        $file = 'images/brands/' . \Illuminate\Support\Str::slug($this->name) . '.svg';
+        $file = 'images/brands/'.Str::slug($this->name).'.svg';
 
         return file_exists(public_path($file)) ? asset($file) : null;
     }

@@ -3,19 +3,21 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Rules\MatchOldPassword;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
 use Illuminate\Support\Facades\Password;
-use App\Models\User;
+use Illuminate\Validation\Rules;
+use Illuminate\View\View;
 
 class PasswordChangeController extends Controller
 {
     /**
      * Display the password change link request view.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function create()
     {
@@ -25,9 +27,8 @@ class PasswordChangeController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\User $user
-     * @return \Illuminate\Http\RedirectResponse
+     * @param  User  $user
+     * @return RedirectResponse
      */
     public function update(Request $request)
     {

@@ -22,7 +22,7 @@ class Smartphone extends Model
     {
         static::addGlobalScope('hideDemoProducts', function ($query) {
             $user = auth()->user();
-            if (!$user || !($user->isAdmin() || $user->isDemoAdmin())) {
+            if (! $user || ! ($user->isAdmin() || $user->isDemoAdmin())) {
                 $query->whereNull('smartphones.demo_owner_id');
             }
         });
@@ -38,7 +38,7 @@ class Smartphone extends Model
     {
         $before = (new static)->setRawAttributes($this->getRawOriginal());
         $restocked = $before->quantity <= 0 && $this->quantity > 0;
-        if ($this->isDemoProduct() || !($restocked || $this->current_price < $before->current_price)) {
+        if ($this->isDemoProduct() || ! ($restocked || $this->current_price < $before->current_price)) {
             return;
         }
 
@@ -89,14 +89,14 @@ class Smartphone extends Model
      */
     public static function currentPriceSql()
     {
-        return '(case when ' . self::onSaleSql() . ' then smartphones.sale_price else smartphones.price end)';
+        return '(case when '.self::onSaleSql().' then smartphones.sale_price else smartphones.price end)';
     }
 
     public static function onSaleSql()
     {
         return '(smartphones.sale_price is not null and smartphones.sale_price < smartphones.price'
-            . ' and (smartphones.sale_starts_at is null or smartphones.sale_starts_at <= now())'
-            . ' and (smartphones.sale_ends_at is null or smartphones.sale_ends_at > now()))';
+            .' and (smartphones.sale_starts_at is null or smartphones.sale_starts_at <= now())'
+            .' and (smartphones.sale_ends_at is null or smartphones.sale_ends_at > now()))';
     }
 
     /**
@@ -104,7 +104,7 @@ class Smartphone extends Model
      */
     public function getRouteKey()
     {
-        return $this->id . '-' . Str::slug($this->name);
+        return $this->id.'-'.Str::slug($this->name);
     }
 
     public function resolveRouteBinding($value, $field = null)
@@ -163,10 +163,10 @@ class Smartphone extends Model
             ->with('images')->withAvg('reviews', 'rating')->withCount('reviews')
             ->whereKeyNot($this->id)
             ->where('quantity', '>', 0)
-            ->orderByRaw('abs(ln(greatest(' . self::currentPriceSql() . ', 1) / ?::numeric))'
-                . ' + case when operating_system is distinct from ? then 0.5 else 0 end'
-                . ' + case when brand_id is distinct from ?::bigint then 0.15 else 0 end'
-                . ' + coalesce(abs(display_size - ?::float), 0) * 0.1',
+            ->orderByRaw('abs(ln(greatest('.self::currentPriceSql().', 1) / ?::numeric))'
+                .' + case when operating_system is distinct from ? then 0.5 else 0 end'
+                .' + case when brand_id is distinct from ?::bigint then 0.15 else 0 end'
+                .' + coalesce(abs(display_size - ?::float), 0) * 0.1',
                 [max($this->current_price, 1), $this->operating_system, $this->brand_id, $this->display_size])
             ->orderBy('id')
             ->get()
