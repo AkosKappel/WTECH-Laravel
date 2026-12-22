@@ -13,7 +13,7 @@ built with **Laravel 13**, **PostgreSQL** and **Tailwind CSS**.
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-4169E1?logo=postgresql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
@@ -140,6 +140,7 @@ The sections below cover the same topics.
 - **Clean, shareable URLs** such as `/smartphones?brand=apple,google&price=-800&sort=price-asc`. The form and links still work without JavaScript, and old-style links redirect permanently
 - **Reviews** with star ratings (one per customer, "Verified purchase" for buyers), a **wishlist**, and a **side-by-side comparison** of up to four phones
 - **Product detail** page with technical specs (RAM, OS and version, display size, resolution, dimensions), an image gallery, and a quantity selector that updates the total price live, under readable URLs such as `/smartphones/24-apple-iphone-15-pro-256gb`
+- **Similar phones** on the product page: phones in stock that are closest in price, operating system, brand and display size, one per model
 - **Search-engine ready:** canonical links, structured data (products with price and availability, breadcrumbs, the site search box), a sitemap, and `noindex` on search and filter pages
 - **Dark mode** that follows the system or a light/dark choice from the header, with no flash on page load
 - **Fast:** WebP thumbnails for product cards and lists, compressed text responses and cached static files
@@ -159,7 +160,9 @@ The sections below cover the same topics.
 ### User Accounts
 - Registration, login, logout and password reset, built on Laravel Breeze
 - **Profile page** for editing personal and address details, which are used to pre-fill checkout
-- **Order history** with the details and status of every past order
+- **Order history** with the details and status of every past order, and a **printable invoice**
+- **Cancelling an order** while it is new or paid; the phones go back to stock and the discount code can be used again
+- **Order updates:** a notification and an e-mail when the shop changes the status of an order (guests get only the e-mail)
 - **Wishlist alerts:** when a phone on the wishlist is back in stock or its price falls, the customer gets a notification (a bell with the unread count in the header and a notifications page) and an e-mail, sent through the database queue
 - **Password change**, checked against the current password with a custom validation rule
 - Login and logout events are written to the application log
@@ -168,7 +171,7 @@ The sections below cover the same topics.
 - Protected by gates and a `SmartphonePolicy`; designed like the rest of the shop, with icons from one shared icon component
 - **Products:** a searchable, sortable list with thumbnails and stock badges; a form in cards with brand logos, colour swatches, descriptions per language, sale prices with optional dates, drag-and-drop image upload with previews, and inline validation
 - **Images** are re-encoded, scaled down to 1600 px and given a WebP thumbnail on upload; deleting a product also deletes its files
-- **Orders:** every order with revenue, customer count, best sellers and low stock, and a status per order (new, paid, shipped, delivered, cancelled) that the customer sees
+- **Orders:** every order with revenue, customer count, best sellers and low stock, and a status per order that only moves forward (new, paid, shipped, delivered). An order can be cancelled until it is delivered, which returns its phones to stock and takes it out of the sales figures
 - **Discount codes:** create, edit and delete
 - **Visitors:** page views and visitors per day, top pages and products, referrers, devices and browsers, counted without cookies or IP addresses
 - **Translations:** every UI text in German and Slovak, with search, filters for missing texts, checks for placeholders and plural forms, and JSON export and import
@@ -236,13 +239,18 @@ Authentication was scaffolded with [Laravel Breeze](https://github.com/laravel/b
 
 ## Data Model
 
-Physical data model of the application's own tables. Framework tables such as `password_resets`, `failed_jobs`, `sessions` and `personal_access_tokens` are left out.
+Physical data model of the application's own tables. Framework tables (sessions, jobs, notifications and the like) and the two helper tables `page_views` (visitor statistics) and `translations` (edited UI texts) are left out. An order keeps its discount code as text, so deleting a code leaves past orders intact.
 
 ```mermaid
 erDiagram
     USERS ||--o{ ORDERS : places
+    USERS ||--o{ REVIEWS : writes
+    USERS ||--o{ WISHLIST_ITEMS : saves
+    USERS |o--o{ SMARTPHONES : "adds as demo admin"
     ORDERS ||--|{ ORDER_SMARTPHONE : contains
     SMARTPHONES ||--o{ ORDER_SMARTPHONE : "ordered in"
+    SMARTPHONES ||--o{ REVIEWS : has
+    SMARTPHONES ||--o{ WISHLIST_ITEMS : "saved in"
     BRANDS ||--o{ SMARTPHONES : manufactures
     COLORS ||--o{ SMARTPHONES : "coloured in"
     SMARTPHONES ||--o{ IMAGES : has
@@ -258,13 +266,16 @@ erDiagram
         string descriptive_number
         string city
         string country
-        string role "customer | admin"
+        string role "customer | admin | demo_admin"
     }
     ORDERS {
         bigint id PK
-        float total_price
-        boolean paid
         bigint user_id FK
+        string status "new | paid | shipped | delivered | cancelled"
+        decimal total_price
+        decimal subtotal "before the discount"
+        decimal discount
+        string discount_code "nullable"
         string delivery_method
         string payment_method
     }
@@ -273,15 +284,21 @@ erDiagram
         bigint order_id FK
         bigint smartphone_id FK
         int count
+        decimal price "unit price at the time of the order"
     }
     SMARTPHONES {
         bigint id PK
         string name
-        float price
-        float quantity "stock"
+        decimal price
+        decimal sale_price "nullable"
+        timestamp sale_starts_at "nullable"
+        timestamp sale_ends_at "nullable"
+        int quantity "stock"
         bigint brand_id FK
         bigint color_id FK
-        text description
+        bigint demo_owner_id FK "nullable - made by a demo admin"
+        text description "English"
+        json description_translations "German and Slovak"
         int ram
         string operating_system
         int os_version
@@ -310,6 +327,30 @@ erDiagram
         string identifier PK "user e-mail"
         string instance PK
         text content "cart lines as JSON"
+    }
+    REVIEWS {
+        bigint id PK
+        bigint smartphone_id FK
+        bigint user_id FK
+        smallint rating "1 to 5"
+        text body "nullable"
+    }
+    WISHLIST_ITEMS {
+        bigint id PK
+        bigint user_id FK
+        bigint smartphone_id FK
+    }
+    DISCOUNT_CODES {
+        bigint id PK
+        string code UK
+        string type "percent | fixed"
+        decimal value
+        decimal min_order
+        timestamp expires_at "nullable"
+        int usage_limit "nullable"
+        int per_customer_limit "nullable"
+        int used_count
+        boolean active
     }
 ```
 
@@ -537,7 +578,14 @@ docker compose exec db createdb -U wtech wtech_testing   # first time only; use 
 docker compose exec app php artisan test
 ```
 
-[GitHub Actions](.github/workflows/tests.yml) runs the same suite against PostgreSQL 19 on every push and pull request.
+[GitHub Actions](.github/workflows/tests.yml) runs the same suite against PostgreSQL 19 on every push and pull request. It also checks the formatting and looks for known vulnerabilities in the dependencies.
+
+[Laravel Pint](https://laravel.com/docs/pint) formats the PHP code:
+
+```bash
+docker compose exec app vendor/bin/pint          # fix
+docker compose exec app vendor/bin/pint --test   # only check
+```
 
 ## Routes Overview
 
@@ -555,10 +603,12 @@ docker compose exec app php artisan test
 | `GET` `POST` | `/finishRegister` | Optional registration after a guest order |
 | `GET` `PUT` | `/profile` | User profile |
 | `GET` | `/orders`, `/orders/{id}` | Order history and order detail (own orders; admins see all) |
+| `POST` | `/orders/{id}/cancel` | Cancel an own order that is not shipped yet |
+| `GET` | `/orders/{id}/invoice` | Printable invoice (the customer, admins, and the guest who just ordered) |
 | `POST` `DELETE` | `/cart/code` | Apply or remove a discount code |
 | `POST` | `/smartphones/{id}/reviews`; `DELETE` `/reviews/{id}` | Write or delete a review |
 | `GET` `POST` | `/wishlist`, `/wishlist/{id}` | Wishlist, add or remove a phone |
-| `GET` `PATCH` | `/notifications`, `/notifications/{id}` | Wishlist alerts, mark one or all as read |
+| `GET` `PATCH` | `/notifications`, `/notifications/{id}` | Wishlist alerts and order updates, mark one or all as read |
 | `GET` `POST` `DELETE` | `/compare`, `/compare/{id}` | Comparison, add or remove a phone, clear |
 | `GET` `PUT` | `/passwordChange` | Change password |
 | `GET` | `/admin` | Admin product list |
