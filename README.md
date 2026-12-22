@@ -541,7 +541,7 @@ Before exposing the shop publicly, set these in `.env`:
 - `APP_BIND` to choose the network interface the web server listens on. Behind a reverse proxy running on the same machine (e.g. `tailscale funnel http://127.0.0.1:8080`), use `127.0.0.1`, so the proxy is the only way in. Don't point Tailscale Serve or Funnel at the host's own Tailscale IP: Tailscale doesn't pass that traffic on to the host's regular network, so the proxy gets a 502.
 - Optionally `COMPOSE_FILE=docker-compose.yml:docker-compose.cloudflare.yml`, to publish it through a Cloudflare Tunnel on your own domain. It needs the tunnel's token in `docker/cloudflared/tunnel.env` (`TUNNEL_TOKEN=…`, from `cloudflared tunnel token <name>`) and a DNS route to the tunnel (`cloudflared tunnel route dns <name> <hostname>`). The live demo runs this way at https://wtech.akoskappel.dev.
 - A strong `DB_PASSWORD`, set before the database container is first created.
-- Your own `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding.
+- Your own `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding. In production the seeder and the demo reset refuse the defaults. After changing them, run `php artisan config:cache` if the configuration is cached.
 - A real `MAIL_MAILER` configuration and a `MAIL_FROM_ADDRESS` if password-reset and wishlist e-mails should actually be delivered.
 - `QUEUE_CONNECTION=database`, so wishlist alerts are sent by the scheduler container instead of while the admin saves a product.
 - `DEMO_RESET_ENABLED=true` to wipe visitor data every night (`DEMO_RESET_TIME`, `DEMO_RESET_TIMEZONE`). The reset deletes **all** data, so it is off by default. To run it by hand:

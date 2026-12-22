@@ -23,6 +23,15 @@ return [
     ],
 
     /*
+    | The administrator account the seeder creates. Read it through config():
+    | env() returns null once the configuration is cached.
+    */
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
+    /*
     | Scheduled demo reset (php artisan demo:reset): rebuilds the database from
     | the seeders and removes everything visitors added. Off unless enabled,
     | because it deletes all data.

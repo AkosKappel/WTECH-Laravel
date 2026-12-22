@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Image;
+use Database\Seeders\UserSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -35,6 +36,9 @@ class DemoReset extends Command
         if (! $this->option('force') && ! $this->confirm('This deletes all accounts, orders, products and uploads. Continue?')) {
             return 1;
         }
+
+        // fails before anything is deleted when production has no admin login of its own
+        UserSeeder::adminCredentials();
 
         // planned maintenance that is already on stays on: the reset must not lift it
         $wasDown = app()->maintenanceMode()->active();
