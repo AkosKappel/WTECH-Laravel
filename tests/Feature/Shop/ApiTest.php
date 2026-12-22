@@ -27,10 +27,11 @@ class ApiTest extends TestCase
 
     public function test_one_phone_and_json_errors()
     {
-        $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X']);
+        $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X', 'ram' => 8192]);
 
         $this->get('/api/smartphones/'.$phone->id)
             ->assertOk()
+            ->assertJsonPath('data.specs.ram_gb', 8)
             ->assertJsonPath('data.url', route('details', $phone));
 
         // no Accept header, still JSON

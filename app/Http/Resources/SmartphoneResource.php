@@ -25,7 +25,8 @@ class SmartphoneResource extends JsonResource
             'in_stock' => $this->quantity > 0,
             'stock' => (int) $this->quantity,
             'specs' => [
-                'ram_gb' => $this->ram,
+                // stored in MB
+                'ram_gb' => $this->ram === null ? null : round($this->ram / 1024, 1),
                 'operating_system' => $this->operating_system,
                 'os_version' => $this->os_version,
                 'display_inches' => $this->display_size,
