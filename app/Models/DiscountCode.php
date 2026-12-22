@@ -36,9 +36,10 @@ class DiscountCode extends Model
     }
 
     /**
-     * Why the code can't be used for this order, or null when it can.
+     * Why the code can't be used for this order, or null when it can. A guest is known by the
+     * e-mail of the checkout, once it is entered.
      */
-    public function problem(float $subtotal, ?User $user = null): ?string
+    public function problem(float $subtotal, ?User $user = null, ?string $guestEmail = null): ?string
     {
         if (! $this->active || ($this->expires_at && $this->expires_at->isPast())) {
             return __('This code has expired.');
@@ -46,8 +47,11 @@ class DiscountCode extends Model
         if ($this->usage_limit !== null && $this->used_count >= $this->usage_limit) {
             return __('This code has been used up.');
         }
-        if ($user && $this->per_customer_limit !== null
-            && Order::notCancelled()->where('user_id', $user->id)->where('discount_code', $this->code)->count() >= $this->per_customer_limit) {
+        if ($this->per_customer_limit !== null && ($user || $guestEmail !== null)
+            && Order::notCancelled()->where('discount_code', $this->code)
+                ->when($user, fn ($orders) => $orders->where('user_id', $user->id),
+                    fn ($orders) => $orders->whereHas('user', fn ($users) => $users->whereRaw('lower(email) = lower(?)', [$guestEmail])))
+                ->count() >= $this->per_customer_limit) {
             return __('You have already used this code.');
         }
         if ($subtotal < $this->min_order) {

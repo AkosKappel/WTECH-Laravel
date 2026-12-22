@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Shop;
 
+use App\Facades\Cart;
 use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\Smartphone;
@@ -70,6 +71,21 @@ class DiscountTest extends TestCase
         // used up now
         $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
         $this->from('/cart')->post('/cart/code', ['code' => 'DEMO10'])->assertSessionHasErrors('code');
+    }
+
+    public function test_the_limit_per_customer_counts_a_guests_orders_by_email()
+    {
+        DiscountCode::create(['code' => 'ONCE', 'type' => 'percent', 'value' => 10, 'per_customer_limit' => 1]);
+        $phone = Smartphone::factory()->create();
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
+        $this->post('/cart/code', ['code' => 'ONCE']);
+        $this->assertSame('ONCE', $this->checkout()->discount_code);
+
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
+        $this->from('/cart')->post('/cart/code', ['code' => 'ONCE'])->assertSessionHasErrors('code');
+        $this->withSession(['email' => 'eva@example.com'])->from('/cart')->post('/cart/code', ['code' => 'ONCE'])->assertSessionHasNoErrors();
+        $this->withSession(['email' => 'JANA@example.com']);
+        $this->assertNotNull(Cart::problemWith(DiscountCode::first()));
     }
 
     public function test_a_code_below_its_minimum_order_takes_nothing_off()

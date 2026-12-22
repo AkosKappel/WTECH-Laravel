@@ -32,7 +32,7 @@ class PlaceOrder
             // lock the rows so two orders can't sell the same last piece
             $smartphones = Smartphone::whereKey($counts->keys())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $total = $this->total($counts, $smartphones);
-            [$code, $discount] = $this->useDiscountCode($total, $customer);
+            [$code, $discount] = $this->useDiscountCode($total, $customer, $guestDetails['email'] ?? null);
 
             // every guest order gets its own record, also with an e-mail used before: nobody has
             // proven the address is theirs, so they must not see or change each other's details
@@ -78,13 +78,13 @@ class PlaceOrder
      *
      * @return array{DiscountCode|null, float} the code and what it takes off
      */
-    private function useDiscountCode(float $total, ?User $customer): array
+    private function useDiscountCode(float $total, ?User $customer, ?string $guestEmail): array
     {
         $code = $this->cart->discountCode();
         if ($code) {
             $code = DiscountCode::whereKey($code->id)->lockForUpdate()->first();
         }
-        if (! $code || $code->problem($total, $customer) !== null) {
+        if (! $code || $code->problem($total, $customer, $guestEmail) !== null) {
             return [null, 0];
         }
         $discount = $code->discountFor($total);

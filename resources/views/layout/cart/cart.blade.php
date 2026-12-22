@@ -134,7 +134,7 @@
                                         <button type="submit" class="text-sm font-medium text-gray-500 hover:text-red-600">{{ __('Remove') }}</button>
                                     </form>
                                 </div>
-                                @if ($problem = $code->problem(Cart::total(), auth()->user()))
+                                @if ($problem = Cart::problemWith($code))
                                     <p class="mt-2 text-sm text-yellow-800">{{ $problem }}</p>
                                 @endif
                             @else

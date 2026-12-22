@@ -109,7 +109,7 @@ class CartController extends Controller
         $request->validate(['code' => 'required|string|max:40']);
 
         $code = DiscountCode::findByCode($request->code);
-        $problem = $code ? $code->problem(Cart::total(), $request->user()) : __('This code does not exist.');
+        $problem = $code ? Cart::problemWith($code) : __('This code does not exist.');
         if ($problem !== null) {
             return back()->withErrors(['code' => $problem])->withInput();
         }

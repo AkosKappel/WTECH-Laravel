@@ -76,13 +76,21 @@ class Cart
     }
 
     /**
+     * Why the current customer can't use the code for this cart, or null when they can.
+     */
+    public function problemWith(DiscountCode $code): ?string
+    {
+        return $code->problem($this->total(), auth()->user(), session('email'));
+    }
+
+    /**
      * Amount the entered code takes off right now; 0 while it can't be used (e.g. below its minimum order).
      */
     public function discount(): float
     {
         $code = $this->discountCode();
 
-        return $code && $code->problem($this->total(), auth()->user()) === null ? $code->discountFor($this->total()) : 0.0;
+        return $code && $this->problemWith($code) === null ? $code->discountFor($this->total()) : 0.0;
     }
 
     /** What the customer pays: lines minus the discount. */

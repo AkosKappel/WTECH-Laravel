@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Illuminate\Support\Collection content()
  * @method static int count()
  * @method static float total()
+ * @method static string|null problemWith(\App\Models\DiscountCode $code)
  * @method static \App\Support\CartItem|null get(string $rowId)
  * @method static int quantityOf(int $productId)
  * @method static \App\Support\CartItem add(\App\Models\Smartphone $smartphone, int $quantity)
