@@ -74,7 +74,7 @@ class OrderController extends Controller
     public function addressStore(Request $request)
     {
         if (Auth::check()) {
-            $emailValidation = ['required', 'email', 'max:255', Rule::unique('users')->ignore(Auth::id())];
+            $emailValidation = ['required', 'email', 'max:255', Rule::unique('users')->whereNotNull('password')->ignore(Auth::id())];
         } else {
             // a guest may reuse the e-mail of an earlier guest order, but not of a registered account
             $emailValidation = ['required', 'email', 'max:255', Rule::unique('users')->whereNotNull('password')];

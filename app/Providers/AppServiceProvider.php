@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Support\Cart;
 use App\Support\TranslationOverrideLoader;
+use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +36,10 @@ class AppServiceProvider extends ServiceProvider
         // product URLs are "<id>-<slug>", e.g. /smartphones/24-apple-iphone-15-pro-256gb; anything
         // else (e.g. /smartphones/abc) falls through to the smart 404
         Route::pattern('smartphone', '[0-9]+(-[a-z0-9-]*)?');
+
+        // a guest order may have the same e-mail as an account: logins and password resets mean the account
+        Auth::provider('accounts-first', fn ($app, array $config) => (new EloquentUserProvider($app['hash'], $config['model']))
+            ->withQuery(fn ($query) => $query->orderByRaw('password is null')));
 
         Gate::define('isAdmin', fn ($user) => $user->isAdmin());
         // the product part of the admin zone, which demo admins may use too

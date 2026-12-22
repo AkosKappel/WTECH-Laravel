@@ -75,7 +75,7 @@ class UserController extends Controller
         abort_if($request->user()->isDemoAdmin(), 403, __('The demo admin account cannot be changed.'));
 
         $request->validate(Address::rules(false) + [
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($request->user()->id)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->whereNotNull('password')->ignore($request->user()->id)],
         ], Address::messages() + [
             'email.unique' => __('This e-mail is already used by another account.'),
         ]);

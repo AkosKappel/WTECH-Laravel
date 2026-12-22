@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -34,29 +35,16 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request)
     {
-        $emailValidation = ['required', 'string', 'email', 'max:255'];
-
-        $potentialUser = User::firstWhere('email', $request->email);
-        if (! is_null($potentialUser) && ! is_null($potentialUser->password)) {
-            array_push($emailValidation, 'unique:users');
-        }
-
+        // a guest order with this e-mail stays separate: nobody has proven the address is theirs
         $request->validate([
-            'email' => $emailValidation,
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->whereNotNull('password')],
             'password' => ['required', Rules\Password::defaults()],
         ]);
 
-        if (! is_null($potentialUser) && is_null($potentialUser->password)) {
-            $potentialUser->update([
-                'password' => Hash::make($request->password),
-            ]);
-            $user = $potentialUser;
-        } else {
-            $user = User::create([
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-            ]);
-        }
+        $user = User::create([
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
 
         event(new Registered($user));
 
@@ -82,6 +70,10 @@ class RegisteredUserController extends Controller
         $request->validate([
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
+
+        if (User::where('email', $user->email)->whereNotNull('password')->exists()) {
+            throw ValidationException::withMessages(['password' => __('This e-mail is already used by another account.')]);
+        }
 
         $request->session()->forget('finishRegisterUserId');
         $user->update([

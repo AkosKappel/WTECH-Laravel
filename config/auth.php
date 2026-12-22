@@ -63,7 +63,8 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            // eloquent, but accounts come before guest records; see AppServiceProvider
+            'driver' => 'accounts-first',
             'model' => User::class,
         ],
 
