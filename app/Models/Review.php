@@ -23,7 +23,7 @@ class Review extends Model
      */
     public function isVerifiedPurchase()
     {
-        return Order::where('user_id', $this->user_id)
+        return Order::notCancelled()->where('user_id', $this->user_id)
             ->whereHas('smartphones', fn ($query) => $query->whereKey($this->smartphone_id))
             ->exists();
     }

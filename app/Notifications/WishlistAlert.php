@@ -47,7 +47,17 @@ class WishlistAlert extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject(self::message($this->data))
             ->line(self::message($this->data))
-            ->action(__('View phone'), route('details', $this->data['smartphone']));
+            ->action(__('View phone'), self::url($this->data));
+    }
+
+    public static function url(array $data): string
+    {
+        return route('details', $data['smartphone']);
+    }
+
+    public static function icon(array $data): string
+    {
+        return $data['reason'] === self::BACK_IN_STOCK ? 'cart' : 'tag';
     }
 
     /**

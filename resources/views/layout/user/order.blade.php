@@ -19,20 +19,25 @@
                 <p class="mt-1 text-gray-600">{{ $order->created_at->timezone(config('demo.reset.timezone'))->format('j. n. Y, H:i') }}</p>
             </div>
 
+            @error('status')<p class="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
+
             @can('isAdmin')
-                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="bg-white shadow-xs rounded-lg p-6 flex flex-wrap items-end gap-3">
-                    @csrf
-                    @method('PATCH')
-                    <label class="grow">
-                        <span class="block text-sm font-medium text-gray-700 mb-1">{{ __('Status') }}</span>
-                        <select name="status" class="w-full py-2 pl-3 pr-8 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500">
-                            @foreach (\App\Models\Order::STATUSES as $status)
-                                <option value="{{ $status }}" @selected($order->status === $status)>{{ \App\Models\Order::statusLabel($status) }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700"><x-icon name="check"/>{{ __('Update status') }}</button>
-                </form>
+                @if ($order->nextStatuses())
+                    <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="bg-white shadow-xs rounded-lg p-6 flex flex-wrap items-end gap-3">
+                        @csrf
+                        @method('PATCH')
+                        <label class="grow">
+                            <span class="block text-sm font-medium text-gray-700 mb-1">{{ __('New status') }}</span>
+                            <select name="status" class="w-full py-2 pl-3 pr-8 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500">
+                                @foreach ($order->nextStatuses() as $status)
+                                    <option value="{{ $status }}">{{ \App\Models\Order::statusLabel($status) }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700"><x-icon name="check"/>{{ __('Update status') }}</button>
+                        <p class="w-full text-sm text-gray-500">{{ __('The customer is notified. A status can\'t be taken back, and cancelling returns the phones to stock.') }}</p>
+                    </form>
+                @endif
             @endcan
 
             @include('layout.order.partials.summary')

@@ -1,4 +1,4 @@
-@use('App\Notifications\WishlistAlert')
+{{-- Every notification class has message(), url() and icon() for its stored data. --}}
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -21,14 +21,14 @@
                 @endif
             </div>
 
-            <p class="text-gray-600">{{ __('When a phone on your wishlist is back in stock or gets cheaper, you will find it here.') }}</p>
+            <p class="text-gray-600">{{ __('When the status of your order changes, or a phone on your wishlist is back in stock or gets cheaper, you will find it here.') }}</p>
             @include('layout.partials.mail-disabled-notice')
 
             @forelse ($notifications as $notification)
                 <div class="flex items-start gap-4 bg-white shadow-xs rounded-lg p-5 border {{ $notification->read_at ? 'border-transparent' : 'border-indigo-200' }}">
-                    <x-icon :name="$notification->data['reason'] === WishlistAlert::BACK_IN_STOCK ? 'cart' : 'tag'" class="w-6 h-6 text-indigo-600"/>
+                    <x-icon :name="$notification->type::icon($notification->data)" class="w-6 h-6 text-indigo-600"/>
                     <div class="grow">
-                        <a href="{{ route('details', $notification->data['smartphone']) }}" class="text-gray-900 hover:text-indigo-700 {{ $notification->read_at ? '' : 'font-semibold' }}">{{ WishlistAlert::message($notification->data) }}</a>
+                        <a href="{{ $notification->type::url($notification->data) }}" class="text-gray-900 hover:text-indigo-700 {{ $notification->read_at ? '' : 'font-semibold' }}">{{ $notification->type::message($notification->data) }}</a>
                         <p class="mt-1 text-sm text-gray-500">
                             @unless ($notification->read_at)<span class="sr-only">{{ __('Unread') }}, </span>@endunless
                             {{ $notification->created_at->timezone(config('demo.reset.timezone'))->format('j. n. Y, H:i') }}

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 
 /**
- * The signed-in customer's notifications (wishlist alerts).
+ * The signed-in customer's notifications (wishlist alerts and order updates).
  */
 class NotificationController extends Controller
 {

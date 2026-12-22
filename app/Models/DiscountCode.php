@@ -47,7 +47,7 @@ class DiscountCode extends Model
             return __('This code has been used up.');
         }
         if ($user && $this->per_customer_limit !== null
-            && Order::where('user_id', $user->id)->where('discount_code', $this->code)->count() >= $this->per_customer_limit) {
+            && Order::notCancelled()->where('user_id', $user->id)->where('discount_code', $this->code)->count() >= $this->per_customer_limit) {
             return __('You have already used this code.');
         }
         if ($subtotal < $this->min_order) {

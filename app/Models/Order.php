@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -20,8 +21,13 @@ class Order extends Model
         'user_id'
     ];
 
-    /** Statuses in the order they happen; "cancelled" can follow any of the others. */
-    const STATUSES = ['new', 'paid', 'shipped', 'delivered', 'cancelled'];
+    const CANCELLED = 'cancelled';
+
+    /** Statuses in the order they happen; an order can be cancelled until it is delivered. */
+    const STATUSES = ['new', 'paid', 'shipped', 'delivered', self::CANCELLED];
+
+    /** Statuses that let customers cancel the order themselves: nothing has been sent yet. */
+    const CUSTOMER_CANCELLABLE = ['new', 'paid'];
 
     /** Badge colours (Tailwind classes) per status. */
     const STATUS_STYLES = [
@@ -49,6 +55,67 @@ class Order extends Model
     public static function statusLabel($status)
     {
         return __(ucfirst($status));
+    }
+
+    /** Orders that count as sales. */
+    public function scopeNotCancelled($query)
+    {
+        return $query->where('orders.status', '!=', self::CANCELLED);
+    }
+
+    /**
+     * The statuses this order can move to: only forward, and nowhere once delivered or cancelled.
+     *
+     * @return string[]
+     */
+    public function nextStatuses(): array
+    {
+        return in_array($this->status, ['delivered', self::CANCELLED], true)
+            ? []
+            : array_slice(self::STATUSES, array_search($this->status, self::STATUSES, true) + 1);
+    }
+
+    public function isCancellableByCustomer(): bool
+    {
+        return in_array($this->status, self::CUSTOMER_CANCELLABLE, true);
+    }
+
+    /**
+     * Move the order to another status. Cancelling returns its phones to stock and gives the
+     * discount code back.
+     *
+     * @param string[] $from statuses the change is allowed from
+     * @return bool false when the order can't move there (any more)
+     */
+    public function changeStatus(string $status, array $from = self::STATUSES): bool
+    {
+        return DB::transaction(function () use ($status, $from) {
+            // lock the row and look again, so two requests can't return the same stock twice
+            $this->setRawAttributes(static::whereKey($this->id)->lockForUpdate()->firstOrFail()->getAttributes(), true);
+            if (!in_array($this->status, $from, true) || !in_array($status, $this->nextStatuses(), true)) {
+                return false;
+            }
+
+            $this->update(['status' => $status]);
+            if ($status === self::CANCELLED) {
+                $this->returnToStock();
+                DiscountCode::where('code', $this->discount_code)->where('used_count', '>', 0)->decrement('used_count');
+            }
+
+            return true;
+        });
+    }
+
+    private function returnToStock(): void
+    {
+        $counts = DB::table('order_smartphone')->where('order_id', $this->id)->pluck('count', 'smartphone_id');
+        // in ID order like the checkout, so the two can't block each other
+        $smartphones = Smartphone::withoutGlobalScope('hideDemoProducts')->whereKey($counts->keys())
+            ->orderBy('id')->lockForUpdate()->get();
+        foreach ($smartphones as $smartphone) {
+            // through the model, so wishlist alerts go out for phones that were sold out
+            $smartphone->increment('quantity', $counts[$smartphone->id]);
+        }
     }
 
     public function smartphones()

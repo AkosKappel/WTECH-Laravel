@@ -7,6 +7,7 @@ use App\Support\Address;
 use App\Models\Smartphone;
 use App\Models\User;
 use App\Models\Order;
+use App\Notifications\OrderStatusChanged;
 use App\Facades\Cart;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -158,7 +159,7 @@ class OrderController extends Controller
         $stockError = null;
         $order = DB::transaction(function () use ($request, $counts, &$stockError) {
             // lock the rows so two orders can't sell the same last piece
-            $smartphones = Smartphone::whereIn('id', array_keys($counts))->lockForUpdate()->get()->keyBy('id');
+            $smartphones = Smartphone::whereIn('id', array_keys($counts))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
 
             $total = 0;
             foreach ($counts as $id => $count) {
@@ -282,12 +283,19 @@ class OrderController extends Controller
     }
 
     /**
-     * Change an order's status (admins only).
+     * Change an order's status (admins only) and tell the customer.
      */
     public function updateStatus(Request $request, Order $order)
     {
         $request->validate(['status' => ['required', Rule::in(Order::STATUSES)]]);
-        $order->update(['status' => $request->status]);
+        if (!$order->changeStatus($request->status)) {
+            return back()->withErrors(['status' => __('Order :number can\'t change from ":from" to ":to".', [
+                'number' => $order->number,
+                'from' => Order::statusLabel($order->status),
+                'to' => Order::statusLabel($request->status),
+            ])]);
+        }
+        $order->user->notify(new OrderStatusChanged($order));
 
         return back()->with('success_message', __('Order :number is now ":status".', ['number' => $order->number, 'status' => Order::statusLabel($order->status)]));
     }
@@ -299,12 +307,12 @@ class OrderController extends Controller
     {
         $stats = [
             'orders' => Order::count(),
-            'revenue' => (float) Order::sum('total_price'),
+            'revenue' => (float) Order::notCancelled()->sum('total_price'),
             'customers' => Order::distinct('user_id')->count('user_id'),
         ];
         $topProducts = Smartphone::query()
-            ->withSum('orders as units_sold', 'order_smartphone.count')
-            ->whereHas('orders')
+            ->withSum(['orders as units_sold' => fn ($orders) => $orders->notCancelled()], 'order_smartphone.count')
+            ->whereHas('orders', fn ($orders) => $orders->notCancelled())
             ->orderByDesc('units_sold')
             ->take(5)
             ->get();

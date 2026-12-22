@@ -145,7 +145,7 @@ class Smartphone extends Model
             ->where('quantity', '>', 0)
             ->whereNotNull('description')
             ->whereHas('images')
-            ->withSum(['orders as units_sold' => fn ($orders) => $orders->where('orders.created_at', '>=', now()->subDays(90))],
+            ->withSum(['orders as units_sold' => fn ($orders) => $orders->notCancelled()->where('orders.created_at', '>=', now()->subDays(90))],
                 'order_smartphone.count')
             ->orderByRaw('units_sold desc nulls last')
             ->orderByDesc('price')
