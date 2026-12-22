@@ -45,13 +45,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         // The web server is only published on a private interface, so whatever connects
-        // to it directly is our own reverse proxy (the Cloudflare Tunnel connector). '*' trusts just
-        // that direct peer, so the client IP is the one the proxy appended, not a spoofed one.
-        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR
-            | Request::HEADER_X_FORWARDED_HOST
+        // to it directly is our own reverse proxy (the Cloudflare Tunnel connector). X-Forwarded-For
+        // is left out: nginx already sets REMOTE_ADDR to the address the proxy appended, and
+        // reading the header again would accept the one before it, which the visitor can invent.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_HOST
             | Request::HEADER_X_FORWARDED_PORT
-            | Request::HEADER_X_FORWARDED_PROTO
-            | Request::HEADER_X_FORWARDED_AWS_ELB);
+            | Request::HEADER_X_FORWARDED_PROTO);
 
         // Laravel's default stack plus the language prefix, without HandleCors: the API has never sent CORS headers
         $middleware->use([
