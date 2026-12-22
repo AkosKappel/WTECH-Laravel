@@ -6,6 +6,7 @@ use App\Models\Review;
 use App\Models\Smartphone;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ReviewsWishlistCompareTest extends TestCase
@@ -28,6 +29,26 @@ class ReviewsWishlistCompareTest extends TestCase
             ->assertSee('Better after an update.')
             ->assertSee('4.5 out of 5 stars')
             ->assertSee('"reviewCount":2', false);
+    }
+
+    public function test_reviews_are_paged_and_mark_buyers_without_a_query_each()
+    {
+        $phone = Smartphone::factory()->create();
+        foreach (range(1, 12) as $i) {
+            $phone->reviews()->create(['user_id' => User::factory()->create()->id, 'rating' => $i > 2 ? 5 : 2, 'body' => "Review no. $i."]);
+        }
+        $buyer = $phone->reviews()->latest('id')->first()->user;
+        $order = $buyer->orders()->create(['total_price' => 100, 'delivery_method' => 'Courier Delivery', 'payment_method' => 'Credit Card']);
+        $order->smartphones()->attach($phone, ['count' => 1, 'price' => 100]);
+
+        DB::enableQueryLog();
+        $page = $this->get(route('details', $phone))->assertOk();
+        $this->assertCount(1, array_filter(DB::getQueryLog(), fn ($query) => str_contains($query['query'], 'from "orders"')));
+
+        // the average and the count cover every page
+        $page->assertSee('Review no. 12.')->assertDontSee('Review no. 2.')->assertSee('4.5 out of 5 stars')->assertSee('"reviewCount":12', false);
+        $this->assertSame(1, substr_count($page->getContent(), 'Verified purchase'));
+        $this->get(route('details', $phone).'?reviews=2')->assertSee('Review no. 2.')->assertDontSee('Review no. 12.')->assertDontSee('Verified purchase');
     }
 
     public function test_only_the_author_or_an_admin_deletes_a_review()

@@ -172,9 +172,16 @@ class SmartphoneController extends Controller
             return redirect()->route('details', $smartphone, 301);
         }
 
+        $reviews = $smartphone->reviews()->with('user')->latest()->orderByDesc('id')
+            ->paginate(10, pageName: 'reviews')->fragment('reviews');
+
         return view('layout.products.details', [
-            'smartphone' => $smartphone->load(['images', 'brand', 'reviews.user']),
+            'smartphone' => $smartphone->load(['images', 'brand'])->loadCount('reviews')->loadAvg('reviews', 'rating'),
             'similar' => $smartphone->similar(),
+            'reviews' => $reviews,
+            // reviewers who ordered this phone, shown as "Verified purchase"
+            'buyerIds' => $smartphone->orders()->notCancelled()->whereIn('orders.user_id', $reviews->pluck('user_id'))->pluck('orders.user_id'),
+            'ownReview' => $request->user() ? $smartphone->reviews()->firstWhere('user_id', $request->user()->id) : null,
         ]);
     }
 

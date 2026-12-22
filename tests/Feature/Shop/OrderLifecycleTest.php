@@ -122,9 +122,9 @@ class OrderLifecycleTest extends TestCase
     {
         $order = $this->order(['status' => 'cancelled']);
         $phone = $order->smartphones()->first();
-        $review = $phone->reviews()->create(['user_id' => $order->user_id, 'rating' => 5]);
+        $phone->reviews()->create(['user_id' => $order->user_id, 'rating' => 5]);
 
-        $this->assertFalse($review->isVerifiedPurchase());
+        $this->get(route('details', $phone))->assertDontSee('Verified purchase');
         $this->assertNull(Smartphone::whereKey($phone)->withSum(['orders as units_sold' => fn ($orders) => $orders->notCancelled()], 'order_smartphone.count')->first()->units_sold);
         $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin/orders')
             ->assertOk()

@@ -11,10 +11,10 @@
             'description' => $smartphone->localized_description,
             'image' => $smartphone->images->map->url->all(),
             'brand' => $smartphone->brand ? ['@type' => 'Brand', 'name' => $smartphone->brand->name] : null,
-        'aggregateRating' => $smartphone->reviews->isEmpty() ? null : [
+        'aggregateRating' => $smartphone->reviews_count === 0 ? null : [
             '@type' => 'AggregateRating',
-            'ratingValue' => round($smartphone->reviews->avg('rating'), 1),
-            'reviewCount' => $smartphone->reviews->count(),
+            'ratingValue' => round($smartphone->reviews_avg_rating, 1),
+            'reviewCount' => $smartphone->reviews_count,
         ],
             'offers' => [
                 '@type' => 'Offer',
@@ -105,10 +105,10 @@
                 <section class="space-y-8">
                     <div>
                         <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ $smartphone->name }}</h1>
-                        @if ($smartphone->reviews->isNotEmpty())
+                        @if ($smartphone->reviews_count > 0)
                             <a href="#reviews" class="inline-flex items-center gap-2 mb-2 text-sm text-gray-600 hover:text-indigo-600">
-                                @include('layout.partials.stars', ['rating' => $smartphone->reviews->avg('rating')])
-                                {{ trans_choice(':count review|:count reviews', $smartphone->reviews->count(), ['count' => $smartphone->reviews->count()]) }}
+                                @include('layout.partials.stars', ['rating' => $smartphone->reviews_avg_rating])
+                                {{ trans_choice(':count review|:count reviews', $smartphone->reviews_count, ['count' => $smartphone->reviews_count]) }}
                             </a>
                         @endif
                         <p id="product-price" data-price="{{ $smartphone->current_price }}" class="flex flex-wrap items-center gap-3">
