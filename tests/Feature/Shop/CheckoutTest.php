@@ -28,9 +28,9 @@ class CheckoutTest extends TestCase
         ], $overrides);
     }
 
-    private function checkoutUpToPayment()
+    private function checkoutUpToPayment(array $overrides = [])
     {
-        $this->put('/address', $this->address())->assertRedirect(route('delivery'));
+        $this->put('/address', $this->address($overrides))->assertRedirect(route('delivery'));
         $this->post('/delivery', ['transport' => 'Courier Delivery'])->assertRedirect(route('payment'));
     }
 
@@ -116,5 +116,21 @@ class CheckoutTest extends TestCase
 
         $this->assertAuthenticated();
         $this->assertNotNull(User::firstWhere('email', 'jana@example.com')->password);
+    }
+
+    public function test_guests_with_the_same_email_do_not_share_details()
+    {
+        $phone = Smartphone::factory()->create(['quantity' => 5]);
+        foreach (['Prvá ulica', 'Druhá ulica'] as $street) {
+            $this->flushSession();
+            $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
+            $this->checkoutUpToPayment(['street' => $street]);
+            $this->post('/payment', ['payment' => 'Cash on Delivery'])->assertRedirect(route('order.complete'));
+        }
+
+        [$first, $second] = Order::orderBy('id')->get()->all();
+        $this->assertNotSame($first->user_id, $second->user_id);
+        $this->assertSame('Prvá ulica', $first->user->street);
+        $this->assertSame('Druhá ulica', $second->user->street);
     }
 }

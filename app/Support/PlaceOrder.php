@@ -34,6 +34,10 @@ class PlaceOrder
             $total = $this->total($counts, $smartphones);
             [$code, $discount] = $this->useDiscountCode($total, $customer);
 
+            // every guest order gets its own record, also with an e-mail used before: nobody has
+            // proven the address is theirs, so they must not see or change each other's details
+            $customer ??= User::create($guestDetails);
+
             $order = Order::create([
                 'subtotal' => round($total, 2),
                 'discount' => $discount,
@@ -41,7 +45,7 @@ class PlaceOrder
                 'total_price' => round($total - $discount, 2),
                 'delivery_method' => $delivery,
                 'payment_method' => $payment,
-                'user_id' => ($customer ?? $this->guest($guestDetails))->id,
+                'user_id' => $customer->id,
             ]);
 
             foreach ($counts as $id => $count) {
@@ -86,20 +90,5 @@ class PlaceOrder
         $code->increment('used_count');
 
         return [$code, $discount];
-    }
-
-    /**
-     * An earlier guest order with this e-mail gets the new details, so a later account
-     * created from it never exposes the previous customer's address.
-     */
-    private function guest(array $details): User
-    {
-        $user = User::whereNull('password')->firstWhere('email', $details['email']);
-        if ($user === null) {
-            return User::create($details);
-        }
-        $user->update($details);
-
-        return $user;
     }
 }
