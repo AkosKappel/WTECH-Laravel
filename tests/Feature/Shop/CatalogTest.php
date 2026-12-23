@@ -26,6 +26,14 @@ class CatalogTest extends TestCase
         }
     }
 
+    public function test_product_cards_link_straight_to_the_product_url()
+    {
+        $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X']);
+
+        $this->get('/smartphones')->assertSee('href="'.route('details', $phone).'"', false);
+        $this->get(route('details', $phone))->assertOk();
+    }
+
     public function test_homepage_shows_one_storage_variant_per_model()
     {
         Smartphone::factory()->has(Image::factory())->create(['name' => 'Nebula Phone X 8GB/128GB', 'price' => 500]);

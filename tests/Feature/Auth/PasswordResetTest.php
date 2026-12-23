@@ -19,6 +19,12 @@ class PasswordResetTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_a_reset_link_with_a_malformed_email_still_opens()
+    {
+        $this->get('/reset-password/token?email[]=a')->assertOk();
+        $this->get('/reset-password/token?email=jana@example.com')->assertOk()->assertSee('jana@example.com');
+    }
+
     public function test_reset_page_says_emails_are_off_only_when_they_are()
     {
         $notice = 'E-mails are turned off in this demo';

@@ -12,7 +12,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
                         {{-- Personal Information --}}
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900 mb-6">{{ __('Personal Information') }}</h3>
+                            <h2 class="text-lg font-semibold text-gray-900 mb-6">{{ __('Personal Information') }}</h2>
                             <div class="space-y-6">
                                 {{-- First Name --}}
                                 <div>
@@ -20,7 +20,8 @@
                                     <input 
                                         type="text" 
                                         id="name" 
-                                        name="first_name" 
+                                        name="first_name"
+                                        autocomplete="given-name"
                                         value="{{ old('first_name', Auth::check() ? Auth::user()->first_name : Session::get('first_name')) }}"
                                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-indigo-500 focus:border-indigo-500 @error('first_name') border-red-500 @enderror"
                                     >
@@ -36,6 +37,7 @@
                                         type="text" 
                                         id="surname" 
                                         name="last_name"
+                                        autocomplete="family-name"
                                         value="{{ old('last_name', Auth::check() ? Auth::user()->last_name : Session::get('last_name')) }}"
                                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-indigo-500 focus:border-indigo-500 @error('last_name') border-red-500 @enderror"
                                     >
@@ -70,6 +72,7 @@
                                         type="email" 
                                         id="email" 
                                         name="email"
+                                        autocomplete="email"
                                         value="{{ old('email', Auth::check() ? Auth::user()->email : Session::get('email')) }}"
                                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-indigo-500 focus:border-indigo-500 @error('email') border-red-500 @enderror"
                                     >
@@ -82,7 +85,7 @@
 
                         {{-- Shipping Information --}}
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900 mb-6">{{ __('Shipping Information') }}</h3>
+                            <h2 class="text-lg font-semibold text-gray-900 mb-6">{{ __('Shipping Information') }}</h2>
                             <div class="space-y-6">
                                 {{-- Street --}}
                                 <div>
@@ -91,6 +94,7 @@
                                         type="text" 
                                         id="street" 
                                         name="street"
+                                        autocomplete="address-line1"
                                         value="{{ old('street', Auth::check() ? Auth::user()->street : Session::get('street')) }}"
                                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-indigo-500 focus:border-indigo-500 @error('street') border-red-500 @enderror"
                                     >
@@ -106,6 +110,7 @@
                                         type="text" 
                                         id="streetNumber" 
                                         name="descriptive_number"
+                                        autocomplete="address-line2"
                                         value="{{ old('descriptive_number', Auth::check() ? Auth::user()->descriptive_number : Session::get('descriptive_number')) }}"
                                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-indigo-500 focus:border-indigo-500 @error('descriptive_number') border-red-500 @enderror"
                                     >
@@ -121,6 +126,7 @@
                                         type="text" 
                                         id="city" 
                                         name="city"
+                                        autocomplete="address-level2"
                                         value="{{ old('city', Auth::check() ? Auth::user()->city : Session::get('city')) }}"
                                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-indigo-500 focus:border-indigo-500 @error('city') border-red-500 @enderror"
                                     >

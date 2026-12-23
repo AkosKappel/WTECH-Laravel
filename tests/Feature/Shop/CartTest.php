@@ -23,6 +23,15 @@ class CartTest extends TestCase
         $this->get('/cart')->assertOk()->assertSee($phone->name);
     }
 
+    public function test_cart_controls_name_their_product()
+    {
+        $phone = Smartphone::factory()->create(['name' => 'Nebula Phone X']);
+        $this->post('/cart', ['id' => $phone->id, 'quantity' => 1]);
+
+        $this->get('/cart')->assertSee('aria-label="Quantity: Nebula Phone X"', false)
+            ->assertSee('aria-label="Remove: Nebula Phone X"', false);
+    }
+
     public function test_price_and_name_come_from_the_database()
     {
         $phone = Smartphone::factory()->create(['price' => 499.0]);

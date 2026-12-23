@@ -8,7 +8,7 @@
     </div>
     <div class="flex items-center justify-start space-x-4 hidden sm:flex">
         @foreach ($steps as $number => $label)
-            <div class="flex items-center">
+            <div class="flex items-center" @if ($number === $current) aria-current="step" @endif>
                 <span class="h-8 w-8 rounded-full {{ $number === $current ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-600' }} flex items-center justify-center font-semibold">{{ $number }}</span>
                 <span class="ml-2 {{ $number === $current ? 'font-semibold text-indigo-600' : 'text-gray-600' }}">{{ $label }}</span>
             </div>

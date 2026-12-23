@@ -124,6 +124,7 @@ class DiscountTest extends TestCase
             ->assertRedirect(route('admin.codes'));
         $this->assertDatabaseHas('discount_codes', ['code' => 'SPRING', 'value' => 15]);
         $this->actingAs($admin)->post('/admin/codes', ['code' => 'bad', 'type' => 'percent', 'value' => 150])->assertSessionHasErrors('value');
+        $this->actingAs($admin)->post('/admin/codes', ['code' => 'big', 'type' => 'percent', 'value' => 10, 'usage_limit' => 99999999999])->assertSessionHasErrors('usage_limit');
         $this->actingAs(User::factory()->create())->get('/admin/codes')->assertForbidden();
 
         $phone = Smartphone::factory()->create(['price' => 100]);

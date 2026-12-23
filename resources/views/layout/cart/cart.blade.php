@@ -74,6 +74,7 @@
                                         <input type="number"
                                                id="product-{{ $loop->index }}-quantity"
                                                name="product_quantity"
+                                               aria-label="{{ __('Quantity') }}: {{ $product->name }}"
                                                max="{{ $product->maxQuantity }}"
                                                value="{{ $product->qty }}"
                                                min="1"
@@ -105,7 +106,8 @@
                                     <form action="{{ route('cart.destroy', $product->rowId) }}" method="POST">
                                         @method('DELETE')
                                         @csrf
-                                        <button type="submit" 
+                                        <button type="submit"
+                                                aria-label="{{ __('Remove') }}: {{ $product->name }}"
                                                 class="text-sm font-medium text-red-600 hover:text-red-500 transition-colors">
                                             {{ __('Remove') }}
                                         </button>

@@ -4,7 +4,7 @@
     // photos fill the frame; illustrations (SVG) and the placeholder are shown whole on a backdrop
     $isPhoto = $image && !$image->isIllustration();
 @endphp
-<a href="{{ route('details', $smartphone->id) }}"
+<a href="{{ route('details', $smartphone) }}"
    class="group flex flex-col h-full bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-lg hover:border-indigo-200 transition">
     <div class="product-card-media relative overflow-hidden {{ $isPhoto ? 'bg-gray-100' : 'bg-linear-to-b from-gray-50 to-gray-200 p-5' }}">
         @if ($smartphone->isOnSale())

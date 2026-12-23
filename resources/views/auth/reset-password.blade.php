@@ -14,7 +14,7 @@
         {{-- Email --}}
         <div class="space-y-2">
             <label for="email" class="block text-sm font-medium text-gray-700">{{ __('Email') }}</label>
-            <input type="email" id="email" name="email" value="{{ old('email', $request->email) }}"
+            <input type="email" id="email" name="email" value="{{ old('email', $email) }}"
                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors @error('email') border-red-500 @enderror"
                    placeholder="{{ __('Enter your email') }}" required autocomplete="email"/>
             @error('email')

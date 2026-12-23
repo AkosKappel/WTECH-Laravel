@@ -22,7 +22,9 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request)
     {
-        return view('auth.reset-password', ['request' => $request]);
+        $email = $request->query('email');
+
+        return view('auth.reset-password', ['request' => $request, 'email' => is_string($email) ? $email : '']);
     }
 
     /**
