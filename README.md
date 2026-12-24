@@ -7,7 +7,7 @@
 A full-stack, server-side rendered e-commerce web application for selling smartphones,
 built with **Laravel 13**, **PostgreSQL** and **Tailwind CSS**.
 
-[![Tests](https://github.com/AkosKappel/WTECH-Laravel/actions/workflows/tests.yml/badge.svg)](https://github.com/AkosKappel/WTECH-Laravel/actions/workflows/tests.yml)
+[![Tests](https://github.com/AkosKappel/smarttech/actions/workflows/tests.yml/badge.svg)](https://github.com/AkosKappel/smarttech/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Live demo](https://img.shields.io/badge/demo-live-4F46E5?logo=googlechrome&logoColor=white)](https://wtech.akoskappel.dev)
 
@@ -487,8 +487,8 @@ sql/database.sql                    # raw SQL seed
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/AkosKappel/WTECH-Laravel.git
-   cd WTECH-Laravel
+   git clone https://github.com/AkosKappel/smarttech.git
+   cd smarttech
    ```
 
 2. **Create the environment file**
